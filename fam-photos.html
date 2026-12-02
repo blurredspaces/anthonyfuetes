@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fam Photos | Anthony Fuentes</title>
+<meta name="description" content="Photos from the fam at Anthony Fuentes shows.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 212 212'%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='212' height='212'%3E%3Crect width='212' height='212' fill='white'/%3E%3Cpath d='M-30 27L77 57L99 158L70 158L61 142L45 158L44 166L20 182L-30 182ZM104 58L165 73L164 82L128 82L128 94L162 94L151 110L128 110L128 143L104 152Z'/%3E%3Cpath fill='white' d='M56 74L64 121L49 121Z'/%3E%3C/mask%3E%3Ccircle cx='106' cy='106' r='106' fill='%23ff6200' mask='url(%23m)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Karla:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: false },
+    theme: { extend: {
+      colors: { navy: '#081335', royal: '#0033AA', orange: '#FF6200', cream: '#FBF6EC', ink: '#161A22' },
+      fontFamily: { display: ['"League Gothic"', '"Arial Narrow"', 'sans-serif'], body: ['Karla', 'sans-serif'], mono: ['"Space Mono"', 'monospace'] }
+    } }
+  };
+</script>
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="af-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="212" height="212">
+      <rect width="212" height="212" fill="#fff"/>
+      <path fill="#000" d="M-30 27L77 57L99 158L70 158L61 142L45 158L44 166L20 182L-30 182ZM104 58L165 73L164 82L128 82L128 94L162 94L151 110L128 110L128 143L104 152Z"/>
+      <path fill="#fff" d="M56 74L64 121L49 121Z"/>
+    </mask>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head on-dark">
+  <div class="wrap">
+    <a class="mark" href="./"><svg class="af-mark" viewBox="0 0 212 212" aria-hidden="true" focusable="false"><circle cx="106" cy="106" r="106" fill="currentColor" mask="url(#af-cut)"/></svg><span>Anthony Fuentes</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav"><span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+    <nav class="nav" id="main-nav" aria-label="Main">
+      <a href="./#tour">Tours</a>
+      <a href="./#watch">Watch</a>
+      <a href="store.html">Store</a>
+      <a href="fam-photos.html" aria-current="page">Fam Photos</a>
+      <a href="who-is-anthony.html">Who is Anthony</a>
+      <a href="./#booking">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section" aria-labelledby="photos-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h1 id="photos-title">Fam photos</h1>
+        <p>The fam at past shows. Every stop on the road gets its own album.</p>
+      </div>
+      <div id="albums"></div>
+      <div class="album-cta">
+        <p><strong>Were you there?</strong> Tag <a class="textlink" href="https://www.instagram.com/anthonyfuentescomedy/">@anthonyfuentescomedy</a> in your show photos on Instagram and yours could end up in the album.</p>
+        <a class="btn" href="./#tour">Catch the next show</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <nav aria-label="Social">
+      <a href="https://www.youtube.com/@anthonyfuentescomeedy">YouTube</a>
+      <a href="https://www.instagram.com/anthonyfuentescomedy/">Instagram</a>
+      <a href="https://www.facebook.com/anthonyfuentescomedy/">Facebook</a>
+      <a href="https://www.tiktok.com/@anthonyfuentescomedy">TikTok</a>
+    </nav>
+    <small>&copy; 2026 Anthony Fuentes</small>
+  </div>
+</footer>
+
+<dialog class="lightbox photo-box" id="photo-box" aria-label="Fan photo">
+  <div class="bar">
+    <span></span>
+    <button class="lb-close" type="button" id="photo-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Close</button>
+  </div>
+  <figure class="shot"><img id="photo-img" src="" alt=""><figcaption id="photo-cap"></figcaption></figure>
+</dialog>
+
+<script>
+  // Fan photo albums, newest show first. To add photos, drop the files in assets/fam/
+  // and list them on the show, e.g. { src: 'assets/fam/bananas-1.jpg', alt: 'Two fans with Anthony after the show', by: '@handle' }.
+  // A show with no photos yet shows placeholder tiles.
+  const ALBUMS = [
+    { venue: 'Bananas Comedy Club', city: 'Rutherford, NJ', when: 'Nov 20-22, 2026', photos: [] },
+    { venue: 'Funny Bone Toledo', city: 'Toledo, OH', when: 'Nov 19, 2026', photos: [] },
+    { venue: 'Cap City Comedy Club', city: 'Austin, TX', when: 'Nov 13-15, 2026', photos: [] },
+    { venue: 'LOL San Antonio', city: 'San Antonio, TX', when: 'Nov 12, 2026', photos: [] },
+    { venue: 'Zanies Rosemont', city: 'Chicago, IL', when: 'Nov 6-7, 2026', photos: [] },
+  ];
+  const PLACEHOLDERS = 4;
+  const MARK = '<svg class="af-mark" viewBox="0 0 212 212" aria-hidden="true" focusable="false"><circle cx="106" cy="106" r="106" fill="currentColor" mask="url(#af-cut)"/></svg>';
+
+  const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
+  const root = document.getElementById('albums');
+  const box = document.getElementById('photo-box');
+
+  ALBUMS.forEach((a, i) => {
+    const sec = el('section', { class: 'album', 'aria-labelledby': 'album-' + i });
+    const head = el('div', { class: 'album-head' });
+    const title = el('div');
+    title.append(el('h2', { id: 'album-' + i }, a.venue), el('p', {}, a.city));
+    head.append(title, el('p', { class: 'when' }, a.when));
+    const grid = el('ul', { class: 'album-grid' });
+    if (a.photos.length) {
+      a.photos.forEach(ph => {
+        const li = el('li');
+        const link = el('a', { class: 'photo', href: ph.src, 'aria-haspopup': 'dialog' });
+        const img = el('img', { src: ph.src, alt: ph.alt || 'Fan photo from ' + a.venue, loading: 'lazy' });
+        link.append(img);
+        link.addEventListener('click', e => {
+          if (!box.showModal) return;
+          e.preventDefault();
+          document.getElementById('photo-img').src = ph.src;
+          document.getElementById('photo-img').alt = img.alt;
+          document.getElementById('photo-cap').textContent = a.venue + ', ' + a.when + (ph.by ? '. Photo: ' + ph.by : '');
+          box.showModal();
+        });
+        li.append(link);
+        grid.append(li);
+      });
+    } else {
+      for (let n = 0; n < PLACEHOLDERS; n++) {
+        const li = el('li', { class: 'ph' });
+        li.innerHTML = MARK;
+        li.append(el('span', {}, 'Photos coming soon'));
+        grid.append(li);
+      }
+    }
+    sec.append(head, grid);
+    root.append(sec);
+  });
+
+  document.getElementById('photo-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>
