@@ -112,9 +112,11 @@ p { margin: 0; }
 
 /* Next show bar under the video */
 .next-bar { background: var(--navy); border-top: 1px solid rgba(251,246,236,.14); }
-.next-bar .wrap { display: flex; align-items: center; gap: var(--s8); padding-block: var(--s8) var(--s12); }
-.next-when { display: flex; align-items: center; gap: 10px; font: 700 14px/1.4 var(--mono); color: var(--orange); }
-.next-venue { font: 400 40px/1 var(--display); text-transform: uppercase; margin-top: 6px; }
+.next-bar .wrap { padding-block: var(--s8) var(--s12); }
+.next-when { display: flex; align-items: center; gap: 16px; font: 700 28px/1.3 var(--mono); color: var(--orange); }
+.next-when .live-dot { width: 16px; height: 16px; }
+.next-info .glow { margin-top: var(--s6); }
+.next-venue { font: 400 40px/1 var(--display); text-transform: uppercase; margin-top: var(--s3); }
 .next-meta { margin-top: 6px; color: #d9def0; font-size: 17px; }
 .next-meta .textlink { color: var(--cream); font-weight: 700; margin-left: 6px; white-space: nowrap; }
 .next-bar .btn--glow { min-height: 60px; padding: 12px 28px; font-size: 19px; }
@@ -130,7 +132,9 @@ p { margin: 0; }
   .disc { width: min(70%, 294px); }
   .bg-toggle { position: absolute; top: var(--s3); right: var(--gutter); min-height: 32px; font-size: 12px; }
   .hero .tag { margin-top: var(--s4); font-size: 19px; }
-  .next-bar .wrap { flex-direction: column; align-items: flex-start; gap: var(--s6); padding-block: var(--s6) var(--s12); }
+  .next-bar .wrap { padding-block: var(--s6) var(--s12); }
+  .next-when { font-size: 24px; gap: 12px; }
+  .next-when .live-dot { width: 12px; height: 12px; }
   .next-venue { font-size: 34px; }
 }
 
@@ -266,6 +270,21 @@ p { margin: 0; }
 
 .merch-copy h2 { font-size: clamp(64px, 9vw, 120px); line-height: .86; }
 .merch-copy .note { margin-top: var(--s4); }
+.tee img[src*="viste-tees"] { aspect-ratio: 1400 / 838; }
+.colors { margin-top: var(--s2); font: 700 15px/1.5 var(--mono); color: var(--ink-70); }
+
+/* Store: smaller products under the featured tee */
+.products { list-style: none; margin: var(--s24) 0 0; padding: var(--s16) 0 0; border-top: var(--rule); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s12); }
+.product { display: flex; flex-direction: column; align-items: flex-start; }
+.product-img { width: 100%; }
+.product-img { overflow: hidden; }
+.product-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.product-row { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s8); }
+.product h2 { font-size: clamp(44px, 5vw, 64px); line-height: .9; }
+.product .price { font-size: 64px; margin-top: 0; }
+.product .btn { margin-top: var(--s6); }
+.store-fine { margin-top: var(--s12); font-size: 16px; color: var(--ink-70); }
+@media (max-width: 860px) { .products { grid-template-columns: 1fr; margin-top: var(--s16); padding-top: var(--s12); } }
 
 /* Fam Photos: one album per past show */
 .album + .album { margin-top: var(--s16); }
@@ -309,3 +328,27 @@ p { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -60px; z-index: 10; background: var(--orange); color: var(--ink); padding: 10px 16px; font-weight: 800; border: var(--rule); }
 .skip:focus { top: 12px; }
+
+/* Join my FAM pop-up: the Viste! sticker on a royal panel, the AF mark and the Laylo sign-up beside it */
+.fam-pop { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; background: var(--cream); color: var(--ink); border: var(--rule); border-radius: 6px; box-shadow: 10px 10px 0 var(--orange); overflow: auto; }
+.fam-pop[open] { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); animation: lb-in .35s var(--ease); }
+.fam-pop::backdrop { background: rgba(8, 19, 53, .78); }
+.fam-art { display: grid; place-items: center; padding: var(--s8) var(--s6); background: radial-gradient(circle at 50% 40%, var(--royal-hi) 0%, var(--royal) 70%); border-right: var(--rule); }
+.fam-art img { width: auto; max-height: 420px; max-width: 100%; rotate: -4deg; filter: drop-shadow(0 14px 18px rgba(8, 19, 53, .45)); }
+.fam-body { display: flex; flex-direction: column; justify-content: center; padding: var(--s16) var(--s8) var(--s8); }
+.fam-mark { width: 72px; height: 72px; color: var(--orange); }
+.fam-pop h2 { margin-top: var(--s4); font-size: clamp(56px, 9vw, 88px); line-height: .88; color: var(--navy); }
+.fam-embed { margin-top: var(--s6); min-height: 120px; }
+.fam-embed iframe { display: block; width: 1px; min-width: 100%; max-width: 1000px; min-height: 120px; border: 0; }
+.fam-close { position: absolute; top: var(--s4); right: var(--s4); display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; background: var(--cream); color: var(--ink); border: 2px solid var(--ink); border-radius: 4px; font: 800 14px/1 var(--body); cursor: pointer; transition: background-color .15s linear, color .15s linear, transform .15s var(--ease); }
+.fam-close:hover { background: var(--ink); color: var(--cream); }
+.fam-close:active { transform: translateY(1px); }
+@media (max-width: 680px) {
+  .fam-pop[open] { grid-template-columns: 1fr; }
+  .fam-art { padding: var(--s6) var(--s4) var(--s4); border-right: 0; border-bottom: var(--rule); }
+  .fam-art img { max-height: 190px; }
+  .fam-body { padding: var(--s6) var(--s6) var(--s4); }
+  .fam-mark { width: 52px; height: 52px; }
+  .fam-pop h2 { font-size: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .fam-pop[open] { animation: none; } }
