@@ -216,19 +216,19 @@
 <script>
   // Tour dates. Edit this list; shows drop off the page the day after their last night.
   const SHOWS = [
-    { start: '2026-12-03', venue: 'Desert Ridge Improv', city: 'Phoenix, AZ', tickets: [{ url: 'https://www.desertridgeimprov.com/shows/376587' }] },
-    { start: '2026-12-04', venue: 'Funny Bone Comedy Club', city: 'Hartford, CT', tickets: [{ url: 'https://dub.sh/lgJX9yG' }] },
-    { start: '2026-12-05', venue: 'Punchlines Comedy Theatre', city: 'East Stroudsburg, PA', note: 'Story Time, hosted by Chica Loca', tickets: [{ url: 'https://www.eventbrite.com/e/story-time-with-anthony-fuentes-hosted-by-chica-loca-tickets-2003439212616' }] },
     { start: '2026-12-10', end: '2026-12-12', venue: 'DC Comedy Loft', city: 'Washington, DC', tickets: [
-      { label: 'Dec 10, 7:30pm', url: 'https://www.dccomedyloft.com/shows/394309' },
-      { label: 'Dec 11, 7:30pm', url: 'https://www.dccomedyloft.com/shows/394310' },
-      { label: 'Dec 11, 9:45pm', url: 'https://www.dccomedyloft.com/shows/394312' },
-      { label: 'Dec 12, 6:00pm', url: 'https://www.dccomedyloft.com/shows/394311' },
-      { label: 'Dec 12, 8:30pm', url: 'https://www.dccomedyloft.com/shows/394313' } ] },
-    { start: '2026-12-13', venue: 'Comedy Connection', city: 'East Providence, RI', tickets: [{ url: 'https://www.ricomedyconnection.com/events/anthony-fuentes-2026' }] },
+      { label: 'Dec 10, 7:30pm', url: 'https://dub.sh/HYZo7ni' },
+      { label: 'Dec 11, 7:30pm', url: 'https://dub.sh/HYZo7ni' },
+      { label: 'Dec 11, 9:45pm', url: 'https://dub.sh/HYZo7ni' },
+      { label: 'Dec 12, 6:00pm', url: 'https://dub.sh/HYZo7ni' },
+      { label: 'Dec 12, 8:30pm', url: 'https://dub.sh/HYZo7ni' } ] },
+    // Sold out: the button becomes a waiting list link.
+    { start: '2026-12-13', venue: 'Comedy Connection', city: 'East Providence, RI', soldOut: true, tickets: [{ url: 'https://www.ricomedyconnection.com/events/anthony-fuentes-2026' }] },
     { start: '2026-12-17', venue: 'Comedy Works South', city: 'Denver, CO', tickets: [{ url: 'https://dub.sh/USDIEaf' }] },
     { start: '2026-12-18', venue: 'Catacombs Cabaret', city: 'Toronto, ON', tickets: [{ url: 'https://www.eventbrite.com/e/anthony-fuentes-tickets-1993710717425' }] },
+    { start: '2027-01-06', venue: 'Zanies Rosemont', city: 'Rosemont, IL', tickets: [{ url: 'https://dub.sh/qByeJVA' }] },
     { start: '2027-01-30', venue: 'Silverthorn Wine & Grill', city: 'Spring Hill, FL', tickets: [{ url: 'https://dub.sh/ItQUTTt' }] },
+    { start: '2027-02-04', venue: 'Funny Bone Comedy Club', city: 'Hartford, CT', tickets: [{ url: 'https://dub.sh/lgJX9yG' }] },
     { start: '2027-03-12', end: '2027-03-13', venue: 'Elephant & Castle', city: 'Boston, MA', tickets: [{ url: 'https://dub.sh/YEMr3qe' }] },
   ];
 
@@ -258,15 +258,16 @@
     num.append(el('b', { 'aria-hidden': 'true' }, d.big), el('span', {}, d.small));
     const info = el('div');
     if (i === 0) { const tag = el('p', { class: 'next-tag' }); tag.append(el('span', { class: 'live-dot', 'aria-hidden': 'true' }), 'Next show'); info.append(tag); }
+    if (s.soldOut) info.append(el('p', { class: 'sold-tag' }, 'Sold out'));
     info.append(el('p', { class: 'venue' }, s.venue), el('p', { class: 'city' }, s.note ? `${s.city}. ${s.note}` : s.city));
     const times = el('div', { class: 'times' });
     if (!s.tickets.length) {
       times.append(el('span', { class: 'btn btn--small', 'aria-disabled': 'true' }, 'Tickets soon'));
     } else {
       s.tickets.forEach(t => {
-        const a = el('a', { class: 'btn btn--small' + (s.tickets.length > 1 ? ' btn--ghost' : ''), href: t.url, target: '_blank', rel: 'noopener' }, t.label || 'Tickets');
-        a.setAttribute('aria-label', `Tickets for ${s.venue}, ${t.label || d.full} (opens in a new tab)`);
-        if (i === 0 && s.tickets.length === 1) { a.classList.add('btn--glow'); const g = el('span', { class: 'glow' }); g.append(a); times.append(g); }
+        const a = el('a', { class: 'btn btn--small' + (s.tickets.length > 1 || s.soldOut ? ' btn--ghost' : ''), href: t.url, target: '_blank', rel: 'noopener' }, s.soldOut ? 'Join waiting list' : (t.label || 'Tickets'));
+        a.setAttribute('aria-label', s.soldOut ? `Sold out. Join the waiting list for ${s.venue}, ${d.full} (opens in a new tab)` : `Tickets for ${s.venue}, ${t.label || d.full} (opens in a new tab)`);
+        if (i === 0 && s.tickets.length === 1 && !s.soldOut) { a.classList.add('btn--glow'); const g = el('span', { class: 'glow' }); g.append(a); times.append(g); }
         else times.append(a);
       });
     }
@@ -284,7 +285,11 @@
     const weekday = start.toLocaleDateString('en-US', { weekday: 'long' });
     const btn = document.getElementById('next-btn');
     const short = d.small.replace(/^([A-Z])([A-Z]+)/, (m, a, b) => a + b.toLowerCase());
-    if (n.tickets.length === 1) {
+    if (n.soldOut && n.tickets.length) {
+      btn.href = n.tickets[0].url; btn.target = '_blank'; btn.rel = 'noopener';
+      btn.textContent = 'Sold out: join waiting list';
+      btn.setAttribute('aria-label', `Sold out. Join the waiting list for ${n.venue}, ${d.full} (opens in a new tab)`);
+    } else if (n.tickets.length === 1) {
       btn.href = n.tickets[0].url; btn.target = '_blank'; btn.rel = 'noopener';
       btn.textContent = `Tickets for ${short}`;
       btn.setAttribute('aria-label', `Tickets for ${n.venue}, ${d.full} (opens in a new tab)`);
