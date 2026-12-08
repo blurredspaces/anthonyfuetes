@@ -291,11 +291,15 @@ p { margin: 0; }
 .product-img { overflow: hidden; }
 .product-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .product-row { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s8); }
-.product h2 { font-size: clamp(44px, 5vw, 64px); line-height: .9; }
+.product h2, .product h3 { font-size: clamp(44px, 5vw, 64px); line-height: .9; }
 .product .price { font-size: 64px; margin-top: 0; }
 .product .btn { margin-top: var(--s6); }
+.products--shop { margin: 0; padding: 0; border-top: 0; }
+.products--shop .product-img { display: grid; place-items: center; }
+.products--shop .product-img img { object-fit: contain; padding: var(--s4); }
+.drop-more { margin-top: var(--s12); color: var(--ink-70); }
 .store-fine { margin-top: var(--s12); font-size: 16px; color: var(--ink-70); }
-@media (max-width: 860px) { .products { grid-template-columns: 1fr; margin-top: var(--s16); padding-top: var(--s12); } }
+@media (max-width: 860px) { .products { grid-template-columns: 1fr; margin-top: var(--s16); padding-top: var(--s12); } .products--shop { margin-top: 0; padding-top: 0; } }
 
 /* Fam Photos: one album per past show */
 .album + .album { margin-top: var(--s16); }
