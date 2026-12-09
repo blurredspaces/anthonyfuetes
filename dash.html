@@ -91,6 +91,7 @@
   </section>
 </main>
 
+<script src="assets/shows.js"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
@@ -112,6 +113,34 @@
     cities: v => v,
   };
   const dubDate = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+
+  // Match each short link to a tour date (assets/shows.js): first by the short link itself,
+  // then by where it points, so a second link to the same ticket page still finds its show.
+  const bare = u => (u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+  const dest = u => bare(u).split(/[?#]/)[0].toLowerCase();
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const showWhen = s => {
+    const [y1, m1, d1] = s.start.split('-').map(Number);
+    if (!s.end) return `${MON[m1 - 1]} ${d1}, ${y1}`;
+    const [y2, m2, d2] = s.end.split('-').map(Number);
+    return m1 === m2 ? `${MON[m1 - 1]} ${d1}-${d2}, ${y2}` : `${MON[m1 - 1]} ${d1}-${MON[m2 - 1]} ${d2}, ${y2}`;
+  };
+  function nameLinks(links, known) {
+    const byShort = {};
+    (typeof SHOWS === 'undefined' ? [] : SHOWS).forEach(show => show.tickets.forEach(t => { byShort[bare(t.url)] = { show, t }; }));
+    const byDest = {};
+    (known || []).forEach(k => { const m = byShort[bare(k.shortLink)]; if (m && k.url) byDest[dest(k.url)] ||= m; });
+    return links.map(l => {
+      const slug = dubLabel.links(l.label);
+      const m = byShort[bare(l.label)] || (l.url && byDest[dest(l.url)]);
+      if (m) {
+        const when = m.t.label || showWhen(m.show);
+        return { ...l, name: `${m.show.venue}, ${m.show.city}`, meta: `${when}, ${slug}` };
+      }
+      const host = l.url ? bare(l.url).split('/')[0] : '';
+      return { ...l, name: l.title || host || slug, meta: slug };
+    });
+  }
   let days = 28, data = null;
 
   // Local preview has no Netlify functions, so it shows made-up numbers to check the layout.
@@ -128,7 +157,8 @@
       devices: [{ label: 'mobile', value: 1720 }, { label: 'desktop', value: 380 }, { label: 'tablet', value: 40 }],
       dub: { clicks: 1384, prior: 1102,
         daily: daily.map((p, i) => ({ date: `${p.date.slice(0, 4)}-${p.date.slice(4, 6)}-${p.date.slice(6, 8)}T00:00:00.000Z`, clicks: Math.round(25 + 20 * Math.cos(i / 4) + (i % 7 === 4 ? 35 : 0)) })),
-        links: [{ label: 'https://links.theanthonyfuentes.com/af-prov-dec13', value: 412, url: 'https://comedyconnectionri.com' }, { label: 'https://dub.sh/HYZo7ni', value: 301, url: 'https://dccomedyloft.com' }, { label: 'https://links.theanthonyfuentes.com/af-cle-jan14', value: 188, url: 'https://hilarities.com' }, { label: 'https://links.theanthonyfuentes.com/afnjfeb20', value: 97, url: 'https://stressfactory.com' }],
+        links: [{ label: 'https://dub.sh/AF-Denver-Dec17', value: 520, url: 'https://comedyworks.com/comedians/anthony-fuentes' }, { label: 'https://links.theanthonyfuentes.com', value: 63, url: 'https://theanthonyfuentes.com' }, { label: 'https://links.theanthonyfuentes.com/af-prov-dec13', value: 412, url: 'https://comedyconnectionri.com' }, { label: 'https://dub.sh/HYZo7ni', value: 301, url: 'https://dccomedyloft.com' }, { label: 'https://links.theanthonyfuentes.com/af-cle-jan14', value: 188, url: 'https://hilarities.com' }, { label: 'https://links.theanthonyfuentes.com/afnjfeb20', value: 97, url: 'https://stressfactory.com' }],
+        known: [{ shortLink: 'https://dub.sh/AF-Denver-Dec17', url: 'https://comedyworks.com/comedians/anthony-fuentes' }, { shortLink: 'https://dub.sh/USDIEaf', url: 'https://comedyworks.com/comedians/anthony-fuentes?utm=site' }],
         referers: [{ label: 'instagram.com', value: 702 }, { label: '(direct)', value: 388 }, { label: 'theanthonyfuentes.com', value: 214 }, { label: 'tiktok.com', value: 80 }],
         cities: [{ label: 'Providence, RI', value: 330 }, { label: 'Washington, DC', value: 260 }, { label: 'Cleveland, OH', value: 150 }, { label: 'Chicago, IL', value: 90 }] } };
   }
@@ -201,7 +231,8 @@
       c.textContent = pct === 0 ? `Same as prior ${data.days} days` : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs prior ${data.days} days`;
       c.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
     }
-    document.querySelectorAll('[data-dub]').forEach(t => list(t, d[t.dataset.dub] || [], dubLabel[t.dataset.dub]));
+    const named = { ...d, links: nameLinks(d.links || [], d.known) };
+    document.querySelectorAll('[data-dub]').forEach(t => list(t, named[t.dataset.dub] || [], dubLabel[t.dataset.dub]));
   }
 
   function charts() {
@@ -221,9 +252,11 @@
     items.forEach(i => {
       const r = body.insertRow();
       const a = r.insertCell(), b = r.insertCell();
-      const n = document.createElement('span'); n.className = 'name'; n.textContent = name(i.label); n.title = i.url ? `${i.label} → ${i.url}` : i.label;
+      const n = document.createElement('span'); n.className = 'name'; n.textContent = i.name || name(i.label); n.title = i.url ? `${i.label} → ${i.url}` : i.label;
+      a.append(n);
+      if (i.meta) { const m = document.createElement('span'); m.className = 'meta'; m.textContent = i.meta; a.append(m); }
       const bar = document.createElement('span'); bar.className = 'bar'; bar.style.width = (i.value / max * 100) + '%'; bar.setAttribute('aria-hidden', 'true');
-      a.append(n, bar);
+      a.append(bar);
       b.className = 'num'; b.textContent = fmt(i.value);
     });
   }

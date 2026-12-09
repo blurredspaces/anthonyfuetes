@@ -70,6 +70,7 @@
 .rank th:last-child, .rank td:last-child { text-align: right; padding-left: var(--s4); }
 .rank td { padding: 10px 0; border-bottom: 1px solid #e7e1d3; vertical-align: middle; }
 .rank .name { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.rank .meta { display: block; font: 400 13px/1.4 var(--mono); color: var(--ink-70); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank .bar { display: block; height: 6px; margin-top: 6px; background: var(--royal); border-radius: 0 4px 4px 0; min-width: 2px; }
 .rank .num { font: 700 16px var(--mono); font-variant-numeric: tabular-nums; }
 .rank td:first-child { max-width: 0; width: 100%; }

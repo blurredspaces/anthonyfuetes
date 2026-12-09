@@ -182,12 +182,18 @@ async function dubFetch(apiKey, days) {
   const links = await get('top_links');
   const cities = await get('cities');
   const referers = await get('referers');
+  // Every short link and where it points, so /dash can match a link to a tour date by destination.
+  let known = [];
+  try {
+    const res = await fetch('https://api.dub.co/links?pageSize=100', { headers: { authorization: `Bearer ${apiKey}` } });
+    if (res.ok) known = (await res.json()).map(l => ({ shortLink: l.shortLink, url: l.url }));
+  } catch {}
   const country = c => { try { return COUNTRY.of(c); } catch { return c; } };
   // US and Canada: "City, ST". Elsewhere: "City, Country".
   const place = c => {
-    const known = v => v && v !== '*' && v !== 'Unknown';
-    if (!known(c.city)) return country(c.country);
-    const state = known(c.region) ? c.region.replace(/^\w+-/, '') : '';
+    const real = v => v && v !== '*' && v !== 'Unknown';
+    if (!real(c.city)) return country(c.country);
+    const state = real(c.region) ? c.region.replace(/^\w+-/, '') : '';
     return `${c.city}, ${['US', 'CA'].includes(c.country) && state ? state : country(c.country)}`;
   };
   return {
@@ -197,6 +203,7 @@ async function dubFetch(apiKey, days) {
     links: (links || []).slice(0, 10).map(l => ({ label: l.shortLink || `${l.domain}/${l.key}`, value: l.clicks, url: l.url, title: l.title || '' })),
     cities: (cities || []).slice(0, 10).map(c => ({ label: place(c), value: c.clicks })),
     referers: (referers || []).slice(0, 8).map(r => ({ label: r.referer, value: r.clicks })),
+    known,
   };
 }
 
