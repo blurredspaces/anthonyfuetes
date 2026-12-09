@@ -66,6 +66,29 @@
     <section class="card" aria-labelledby="l-clicks"><h2 id="l-clicks">Link clicks</h2><p class="sub">Tickets, socials and other links off the site</p><table class="rank" data-list="clicks" data-cols="Link,Clicks"></table></section>
     <section class="card" aria-labelledby="l-devices"><h2 id="l-devices">Devices</h2><table class="rank" data-list="devices" data-cols="Device,Visitors"></table></section>
   </div>
+
+  <section class="dub" id="dub" aria-labelledby="dub-title">
+    <div class="dub-head">
+      <h2 id="dub-title">Short links</h2>
+      <p class="sub">Clicks on links.theanthonyfuentes.com and dub.sh links, from Dub. Counts every click, including ones from Instagram, texts and emails that never touch the site.</p>
+    </div>
+    <div class="dash-msg" id="dub-msg" hidden></div>
+    <div class="dub-body" id="dub-body">
+      <div class="dub-top">
+        <div class="card kpi"><p class="kpi-label">Link clicks</p><p class="kpi-value" id="dub-clicks">0</p><p class="kpi-change" id="dub-change"></p></div>
+        <section class="card trend" aria-labelledby="dub-trend-title">
+          <h3 id="dub-trend-title">Link clicks per day</h3>
+          <div class="chart" id="dub-chart"><div class="tip" id="dub-tip" aria-hidden="true"></div></div>
+          <table class="sr-only" id="dub-table"><caption>Link clicks per day</caption><thead><tr><th>Date</th><th>Clicks</th></tr></thead><tbody></tbody></table>
+        </section>
+      </div>
+      <div class="lists">
+        <section class="card" aria-labelledby="d-links"><h3 id="d-links">Top short links</h3><table class="rank" data-dub="links" data-cols="Link,Clicks"></table></section>
+        <section class="card" aria-labelledby="d-refs"><h3 id="d-refs">Where clicks come from</h3><table class="rank" data-dub="referers" data-cols="Source,Clicks"></table></section>
+        <section class="card" aria-labelledby="d-cities"><h3 id="d-cities">Where people clicked</h3><p class="sub">Compare with tour cities</p><table class="rank" data-dub="cities" data-cols="Place,Clicks"></table></section>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -83,6 +106,12 @@
     cities: v => v,
     clicks: v => v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
   };
+  const dubLabel = {
+    links: v => v.replace(/^https?:\/\/links\.theanthonyfuentes\.com/, '').replace(/^https?:\/\//, ''),
+    referers: v => v === '(direct)' ? 'Direct (texts, apps, typed)' : v,
+    cities: v => v,
+  };
+  const dubDate = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
   let days = 28, data = null;
 
   // Local preview has no Netlify functions, so it shows made-up numbers to check the layout.
@@ -96,7 +125,12 @@
       sources: [{ label: 'instagram.com', value: 1240 }, { label: '(direct)', value: 780 }, { label: 'google', value: 420 }, { label: 'facebook.com', value: 260 }, { label: 'l.instagram.com', value: 120 }],
       cities: [{ label: 'Chicago, Illinois', value: 410 }, { label: 'New York, New York', value: 260 }, { label: 'Washington, District of Columbia', value: 140 }, { label: 'Denver, Colorado', value: 90 }, { label: 'Providence, Rhode Island', value: 70 }],
       clicks: [{ label: 'https://dub.sh/HYZo7ni', value: 88 }, { label: 'https://links.theanthonyfuentes.com/af-cle-jan14', value: 41 }, { label: 'https://www.instagram.com/anthonyfuentescomedy/', value: 37 }, { label: 'https://www.youtube.com/@anthonyfuentescomeedy', value: 22 }],
-      devices: [{ label: 'mobile', value: 1720 }, { label: 'desktop', value: 380 }, { label: 'tablet', value: 40 }] };
+      devices: [{ label: 'mobile', value: 1720 }, { label: 'desktop', value: 380 }, { label: 'tablet', value: 40 }],
+      dub: { clicks: 1384, prior: 1102,
+        daily: daily.map((p, i) => ({ date: `${p.date.slice(0, 4)}-${p.date.slice(4, 6)}-${p.date.slice(6, 8)}T00:00:00.000Z`, clicks: Math.round(25 + 20 * Math.cos(i / 4) + (i % 7 === 4 ? 35 : 0)) })),
+        links: [{ label: 'https://links.theanthonyfuentes.com/af-prov-dec13', value: 412, url: 'https://comedyconnectionri.com' }, { label: 'https://dub.sh/HYZo7ni', value: 301, url: 'https://dccomedyloft.com' }, { label: 'https://links.theanthonyfuentes.com/af-cle-jan14', value: 188, url: 'https://hilarities.com' }, { label: 'https://links.theanthonyfuentes.com/afnjfeb20', value: 97, url: 'https://stressfactory.com' }],
+        referers: [{ label: 'instagram.com', value: 702 }, { label: '(direct)', value: 388 }, { label: 'theanthonyfuentes.com', value: 214 }, { label: 'tiktok.com', value: 80 }],
+        cities: [{ label: 'Providence, RI', value: 330 }, { label: 'Washington, DC', value: 260 }, { label: 'Cleveland, OH', value: 150 }, { label: 'Chicago, IL', value: 90 }] } };
   }
 
   function message(title, body) {
@@ -117,7 +151,9 @@
         if (!res.ok) throw new Error(out.error || `The data request failed (${res.status}).`);
         data = out;
       }
-      message(data.sample ? 'Sample data' : '', 'This is a local preview with made-up numbers. On theanthonyfuentes.com/dash it shows real Google Analytics data.');
+      if (data.sample) message('Sample data', 'This is a local preview with made-up numbers. On theanthonyfuentes.com/dash it shows real Google Analytics and Dub data.');
+      else if (data.gaError) message("Couldn't load Google Analytics", data.gaError);
+      else message('');
       render();
     } catch (err) {
       message("Couldn't load the numbers", err.message);
@@ -127,6 +163,8 @@
   }
 
   function render() {
+    renderDub();
+    if (data.gaError) return;
     $('#live').textContent = data.liveUsers === 1 ? '1 person on the site right now' : `${fmt(data.liveUsers)} people on the site right now`;
     $('#updated').textContent = 'Updated ' + new Date(data.updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const { current, previous } = data.totals;
@@ -141,7 +179,35 @@
       c.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
     }
     document.querySelectorAll('[data-list]').forEach(t => list(t, data[t.dataset.list] || [], label[t.dataset.list]));
-    chart();
+    charts();
+  }
+
+  // Short links from Dub: hidden behind a setup note until DUB_API_KEY exists.
+  function renderDub() {
+    const d = data.dub, m = $('#dub-msg'), body = $('#dub-body');
+    m.textContent = '';
+    if (!d || d.error) {
+      const s = document.createElement('strong'), p = document.createElement('p');
+      s.textContent = d ? "Couldn't load Dub" : 'Connect Dub';
+      p.textContent = d ? d.error : 'Add a Dub API key as DUB_API_KEY in Netlify (Environment variables), then redeploy.';
+      m.append(s, p); m.hidden = false; body.hidden = true; return;
+    }
+    m.hidden = true; body.hidden = false;
+    $('#dub-clicks').textContent = fmt(d.clicks);
+    const c = $('#dub-change'); c.className = 'kpi-change';
+    if (!d.prior) c.textContent = `No clicks in the ${data.days} days before`;
+    else {
+      const pct = Math.round(((d.clicks - d.prior) / d.prior) * 100);
+      c.textContent = pct === 0 ? `Same as prior ${data.days} days` : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs prior ${data.days} days`;
+      c.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
+    }
+    document.querySelectorAll('[data-dub]').forEach(t => list(t, d[t.dataset.dub] || [], dubLabel[t.dataset.dub]));
+  }
+
+  function charts() {
+    if (!data) return;
+    if (!data.gaError) chart({ box: $('#chart'), tip: $('#tip'), table: $('#trend-table tbody'), pts: (data.daily || []).map(p => ({ d: gaDate(p.date), v: p.users })), noun: 'visitors', title: 'Visitors per day' });
+    if (data.dub && !data.dub.error) chart({ box: $('#dub-chart'), tip: $('#dub-tip'), table: $('#dub-table tbody'), pts: data.dub.daily.map(p => ({ d: dubDate(p.date), v: p.clicks })), noun: 'clicks', title: 'Link clicks per day' });
   }
 
   function list(table, items, name) {
@@ -155,34 +221,33 @@
     items.forEach(i => {
       const r = body.insertRow();
       const a = r.insertCell(), b = r.insertCell();
-      const n = document.createElement('span'); n.className = 'name'; n.textContent = name(i.label); n.title = i.label;
+      const n = document.createElement('span'); n.className = 'name'; n.textContent = name(i.label); n.title = i.url ? `${i.label} → ${i.url}` : i.label;
       const bar = document.createElement('span'); bar.className = 'bar'; bar.style.width = (i.value / max * 100) + '%'; bar.setAttribute('aria-hidden', 'true');
       a.append(n, bar);
       b.className = 'num'; b.textContent = fmt(i.value);
     });
   }
 
-  function chart() {
-    const box = $('#chart'), tip = $('#tip');
+  // One line chart: pts are { d: Date, v: number }.
+  function chart({ box, tip, table, pts, noun, title }) {
     box.querySelector('svg')?.remove();
-    const pts = data.daily;
-    const tb = $('#trend-table tbody'); tb.textContent = '';
-    pts.forEach(p => { const r = tb.insertRow(); r.insertCell().textContent = short(gaDate(p.date)); r.insertCell().textContent = fmt(p.users); });
+    table.textContent = '';
+    pts.forEach(p => { const r = table.insertRow(); r.insertCell().textContent = short(p.d); r.insertCell().textContent = fmt(p.v); });
     if (!pts.length) return;
     const W = box.clientWidth, H = W < 600 ? 200 : 260, L = 40, R = 8, T = 12, B = 28;
-    const max = Math.max(...pts.map(p => p.users), 1);
+    const max = Math.max(...pts.map(p => p.v), 1);
     const step = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / step) * step;
     const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
     const y = v => T + (H - T - B) * (1 - v / top);
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `Visitors per day over the last ${data.days} days, from ${fmt(Math.min(...pts.map(p => p.users)))} to ${fmt(max)}`);
+    svg.setAttribute('aria-label', `${title} over the last ${data.days} days, from ${fmt(Math.min(...pts.map(p => p.v)))} to ${fmt(max)}`);
     const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(ns, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.append(n); return n; };
     const grid = el('g', { class: 'grid' }), axis = el('g', { class: 'axis' });
     [0, .5, 1].forEach(f => { const v = top * f; el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, grid); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, axis).textContent = fmt(v); });
     const ticks = pts.length > 2 ? [0, Math.floor((pts.length - 1) / 2), pts.length - 1] : pts.map((_, i) => i);
-    ticks.forEach((i, k) => el('text', { x: x(i), y: H - 6, 'text-anchor': k === 0 ? 'start' : k === ticks.length - 1 ? 'end' : 'middle' }, axis).textContent = short(gaDate(pts[i].date)));
-    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.users)}`).join('');
+    ticks.forEach((i, k) => el('text', { x: x(i), y: H - 6, 'text-anchor': k === 0 ? 'start' : k === ticks.length - 1 ? 'end' : 'middle' }, axis).textContent = short(pts[i].d));
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.v)}`).join('');
     el('path', { class: 'area', d: `${line}L${x(pts.length - 1)},${y(0)}L${x(0)},${y(0)}Z` });
     el('path', { class: 'line', d: line });
     const cross = el('line', { class: 'cross', y1: T, y2: H - B, visibility: 'hidden' });
@@ -192,8 +257,8 @@
       const i = Math.max(0, Math.min(pts.length - 1, Math.round((cx - L) / ((W - L - R) / Math.max(pts.length - 1, 1)))));
       const p = pts[i];
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
-      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.users)); dot.setAttribute('visibility', 'visible');
-      tip.textContent = `${short(gaDate(p.date))}: ${fmt(p.users)} visitors`;
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.v)); dot.setAttribute('visibility', 'visible');
+      tip.textContent = `${short(p.d)}: ${fmt(p.v)} ${noun}`;
       tip.style.left = Math.min(Math.max(x(i), 90), W - 90) + 'px'; tip.classList.add('show');
     };
     const hide = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.classList.remove('show'); };
@@ -207,7 +272,7 @@
     document.querySelectorAll('.range button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
     load();
   }));
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => data && chart(), 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(charts, 150); });
   load();
 })();
 </script>
