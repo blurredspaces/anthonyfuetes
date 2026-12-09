@@ -139,7 +139,7 @@ p { margin: 0; }
   .hero-actions { align-items: flex-start; width: 100%; flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
   .hero-play .play { width: 64px; height: 64px; } .hero-play .play svg { width: 28px; height: 28px; }
   .hero-play-label { font-size: 22px; }
-  .disc { width: min(45.5%, 191px); }
+  .disc { width: min(36.4%, 153px); }
   .bg-toggle { position: absolute; top: var(--s3); right: var(--gutter); min-height: 32px; font-size: 12px; }
   .hero .tag { margin-top: var(--s4); font-size: 19px; }
   .next-bar .wrap { padding-block: var(--s6) var(--s12); }
