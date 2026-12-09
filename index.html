@@ -257,13 +257,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   const list = document.getElementById('shows');
   upcoming.forEach((s, i) => {
     const d = dateParts(s);
-    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') });
+    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') + (s.special ? ' show--special' : '') });
     const num = el('div', { class: 'num' });
     num.append(el('b', { 'aria-hidden': 'true' }, d.big), el('span', {}, d.small));
     const info = el('div');
     if (i === 0) { const tag = el('p', { class: 'next-tag' }); tag.append(el('span', { class: 'live-dot', 'aria-hidden': 'true' }), 'Next show'); info.append(tag); }
     if (s.soldOut) info.append(el('p', { class: 'sold-tag' }, 'Sold out'));
-    info.append(el('p', { class: 'venue' }, s.venue), el('p', { class: 'city' }, s.note ? `${s.city}. ${s.note}` : s.city));
+    if (s.special) {
+      const tag = el('p', { class: 'special-tag' }); tag.append(el('span', { class: 'star', 'aria-hidden': 'true' }, '\u2605'), 'Special event'); info.append(tag);
+      info.append(el('p', { class: 'venue' }, s.special), el('p', { class: 'city' }, `${s.venue}, ${s.city}${s.note ? '. ' + s.note : ''}`));
+    } else {
+      info.append(el('p', { class: 'venue' }, s.venue), el('p', { class: 'city' }, s.note ? `${s.city}. ${s.note}` : s.city));
+    }
     const times = el('div', { class: 'times' });
     if (!s.tickets.length) {
       times.append(el('span', { class: 'btn btn--small', 'aria-disabled': 'true' }, 'Tickets soon'));

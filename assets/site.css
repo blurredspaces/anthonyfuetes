@@ -224,6 +224,13 @@ p { margin: 0; }
 .show--next .btn--ghost:hover { background: var(--cream); color: var(--navy); }
 .next-tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: var(--s3); padding: 3px 10px; background: var(--orange); color: var(--ink); border-radius: 3px; font: 700 13px/1.4 var(--mono); }
 .next-tag .live-dot { background: var(--ink); width: 8px; height: 8px; }
+/* Special event: MTA yellow tile so it stands out from the regular dates */
+.show--special:not(.show--next) { background: var(--line-yellow); color: var(--ink); padding: var(--s8) var(--s6); box-shadow: inset 8px 0 0 var(--ink); border-bottom-color: var(--ink); }
+.show--special:not(.show--next) .venue { font-size: 36px; }
+.show--special:not(.show--next) .city { color: var(--ink); }
+.show--special:not(.show--next) .num b { color: var(--ink); -webkit-text-stroke: 0; }
+.special-tag { display: inline-flex; align-items: center; gap: 8px; margin-bottom: var(--s3); padding: 3px 10px; background: var(--ink); color: var(--line-yellow); border-radius: 3px; font: 700 13px/1.4 var(--mono); }
+.show--next .special-tag { background: var(--line-yellow); color: var(--ink); }
 .sold-tag { display: inline-block; margin-bottom: var(--s3); padding: 3px 10px; background: var(--ink); color: var(--cream); border-radius: 3px; font: 700 13px/1.4 var(--mono); }
 @media (max-width: 860px) {
   .show { grid-template-columns: 92px minmax(0, 1fr); gap: var(--s4); }
@@ -232,6 +239,8 @@ p { margin: 0; }
   .times, .show--multi .times { grid-column: 1 / -1; justify-content: flex-start; }
   .show--next { padding: var(--s6) var(--s4) var(--s6) var(--s6); }
   .show--next .venue { font-size: 30px; }
+  .show--special:not(.show--next) { padding: var(--s6) var(--s4) var(--s6) var(--s6); }
+  .show--special:not(.show--next) .venue { font-size: 30px; }
 }
 
 /* Watch: royal block */
