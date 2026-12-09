@@ -51,18 +51,39 @@ async function ga(path, token, body) {
   return out;
 }
 
+// Reads the service account key, forgiving the usual paste damage:
+// surrounding quotes, real line breaks inside the private key, or a base64-encoded file.
+// Error messages name what is wrong without ever echoing the key.
+function readKey(raw) {
+  let text = (raw || '').trim();
+  if (!text) return { problem: 'GA_SERVICE_ACCOUNT_JSON is empty in Netlify. Paste the whole key file, then redeploy.' };
+  if (/^['"`]/.test(text) && text.at(-1) === text[0]) text = text.slice(1, -1).trim();
+  if (!text.startsWith('{')) {
+    try { const decoded = Buffer.from(text, 'base64').toString('utf8').trim(); if (decoded.startsWith('{')) text = decoded; } catch {}
+  }
+  if (!text.startsWith('{')) return { problem: 'GA_SERVICE_ACCOUNT_JSON does not look like the key file. Open the .json file, copy everything from { to }, paste it as the value, then redeploy.' };
+  let key;
+  try { key = JSON.parse(text); } catch {
+    try { key = JSON.parse(text.replace(/\r?\n/g, '\\n')); } catch {
+      return { problem: 'GA_SERVICE_ACCOUNT_JSON is not complete JSON (it may be cut off). Paste the whole key file again, from { to }, then redeploy.' };
+    }
+  }
+  if (!key.client_email) return { problem: 'GA_SERVICE_ACCOUNT_JSON has no client_email. Make sure it is the service account key file.' };
+  if (!key.private_key) return { problem: 'GA_SERVICE_ACCOUNT_JSON has no private_key. Make sure it is the service account key file.' };
+  key.private_key = key.private_key.replace(/\\n/g, '\n');
+  return { key };
+}
+
 // GA rows to plain objects: { dims: [...], vals: [...] }
 const rows = r => (r.rows || []).map(x => ({ dims: (x.dimensionValues || []).map(d => d.value), vals: x.metricValues.map(m => Number(m.value)) }));
 
 export default async (req) => {
   if (!signedIn(req)) return json({ error: 'Sign in at /dash first.' }, 401);
 
-  const property = process.env.GA4_PROPERTY_ID;
-  let key;
-  try { key = JSON.parse(process.env.GA_SERVICE_ACCOUNT_JSON || ''); } catch { key = null; }
-  if (!property || !key?.client_email || !key?.private_key) {
-    return json({ error: 'Add GA4_PROPERTY_ID and GA_SERVICE_ACCOUNT_JSON in Netlify, then redeploy.' }, 503);
-  }
+  const property = (process.env.GA4_PROPERTY_ID || '').trim().replace(/^properties\//, '');
+  if (!property) return json({ error: 'GA4_PROPERTY_ID is missing in Netlify. Add it, then redeploy.' }, 503);
+  const { key, problem } = readKey(process.env.GA_SERVICE_ACCOUNT_JSON);
+  if (problem) return json({ error: problem }, 503);
 
   const days = [7, 28, 90].includes(Number(new URL(req.url).searchParams.get('days'))) ? Number(new URL(req.url).searchParams.get('days')) : 28;
   const current = { startDate: `${days - 1}daysAgo`, endDate: 'today', name: 'current' };
