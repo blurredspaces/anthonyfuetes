@@ -29,3 +29,9 @@
   for = "/assets/*.mp4"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# /demo is a hidden design preview for the team: keep it out of search.
+[[headers]]
+  for = "/demo*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

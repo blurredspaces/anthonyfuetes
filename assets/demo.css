@@ -1,0 +1,183 @@
+/* /demo: the homepage redressed as subway signage (countdown clocks, station signs, tile walls).
+   Loads after site.css and only overrides what changes. */
+.demo {
+  --sign: #0c0c0c; --screen: #2a3c5f; --screen-2: #22324f; --bezel: #111;
+  --tile: #f1efe8; --grout: #dcd7cc; --mosaic: #1b2a6b;
+  --line-orange: #ff6200; --line-blue: #0033aa; --line-red: #ee352e; --line-green: #00933c;
+  --line-yellow: #fccc0a; --line-purple: #b933ad; --line-lime: #6cbe45; --line-brown: #996633; --line-gray: #808183;
+  --display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --brand: var(--display);
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: var(--display);
+  background: var(--sign);
+  font: 400 18px/1.7 var(--body);
+}
+.demo h1, .demo h2, .demo h3 { font-family: var(--display); font-weight: 700; text-transform: none; letter-spacing: -.03em; }
+
+/* Bullets: the round line badges */
+.bullet { --c: var(--line-gray); display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--c); color: #fff; font: 700 14px/1 var(--display); letter-spacing: 0; }
+.bullet--dark { color: #111; }
+.bullet--md { width: 56px; height: 56px; font-size: 31px; }
+.bullet--lg { width: 64px; height: 64px; font-size: 36px; box-shadow: 0 0 0 3px #fff; }
+.bullet--dot { width: 16px; height: 16px; }
+
+/* Buttons: white pills like the platform signs, black on light grounds */
+.demo .btn { border: 0; border-radius: 999px; box-shadow: none; background: #fff; color: #111; font: 700 17px/1.2 var(--display); padding: 12px 26px;
+  transition: transform .15s var(--ease), background-color .15s linear, color .15s linear; }
+.demo .btn:hover { background: var(--line-orange); color: #111; }
+.demo .btn:active { transform: translateY(1px) scale(.98); background: var(--orange-dk); color: #fff; }
+.demo .tiles .btn, .demo .pod .btn, .demo #podcast .btn { background: var(--sign); color: #fff; }
+.demo .tiles .btn:hover, .demo #podcast .btn:hover { background: var(--line-orange); color: #111; }
+.demo .btn[aria-disabled="true"] { background: transparent; color: #555; box-shadow: inset 0 0 0 2px #999; }
+.demo .btn[aria-disabled="true"]:hover { background: transparent; color: #555; }
+.demo :focus-visible { outline-color: var(--line-orange); }
+
+/* Header: black station sign with the thin white rule near the top */
+.demo .site-head.sign { background: var(--sign); border-bottom: 0; border-top: 0; position: relative; padding-top: 12px; }
+.demo .site-head.sign::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; background: #fff; }
+.demo .mark { font: 700 24px/1 var(--display); color: #fff; }
+.demo .mark .af-mark { color: var(--line-orange); width: 40px; height: 40px; }
+.demo .nav { gap: var(--s6); }
+.demo .nav a:not(.btn) { display: inline-flex; align-items: center; gap: 8px; font: 600 16px/1 var(--display); }
+.demo .nav a:not(.btn):hover { border-color: #fff; }
+.demo .nav a:not(.btn):active { opacity: .7; }
+@media (max-width: 1023px) { .demo.js .nav a:not(.btn), .js .demo .nav a:not(.btn) { font-size: 20px; } }
+
+/* Hero: the name on the sign, the countdown clock, the Zanies stage running vertically beside it */
+.dhero { background: var(--sign); color: #fff; }
+.dhero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); gap: var(--s12); align-items: end; padding-block: var(--s12) var(--s16); }
+.dhero h1 { font-size: clamp(72px, 11vw, 156px); line-height: .86; letter-spacing: -.045em; }
+.dhero .tag { margin: var(--s6) 0 var(--s8); font-size: 21px; max-width: 34ch; color: #d4d4d4; }
+.dhero .tag strong { color: #fff; font-weight: 600; }
+
+.clock { background: var(--bezel); border-radius: 14px; padding: 14px; box-shadow: 0 30px 60px -24px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06); max-width: 720px; }
+.clock-id { display: inline-block; margin: 0 0 10px 4px; padding: 0 8px; border: 1px solid #555; color: #bbb; font: 500 13px/1.6 var(--display); }
+.clock-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.crow { display: grid; grid-template-columns: 24px 56px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 22px 14px 12px; background: linear-gradient(180deg, var(--screen), var(--screen-2)); }
+.crow-n { font: 700 28px/1 var(--display); text-align: right; }
+.crow-info { display: grid; min-width: 0; }
+.crow-dest { font: 700 28px/1.1 var(--display); letter-spacing: -.01em; }
+.crow-via { font: 500 16px/1.4 var(--display); color: #dfe6f3; }
+.crow-eta { font: 700 42px/.9 var(--display); text-align: center; min-width: 56px; }
+.crow-eta small { display: block; margin-top: 4px; font-size: 12px; letter-spacing: .04em; }
+.flag { display: inline-block; vertical-align: 4px; padding: 1px 7px; border-radius: 3px; background: var(--line-red); font: 700 12px/1.5 var(--display); letter-spacing: 0; }
+.clock-all { display: inline-block; margin: 12px 0 2px 6px; color: #fff; font: 600 15px/1.4 var(--display); text-underline-offset: 4px; transition: color .15s linear; }
+.clock-all:hover { color: var(--line-orange); }
+.clock-all:active { opacity: .7; }
+
+.dhero-media { display: grid; gap: var(--s3); justify-items: end; }
+.dhero-video { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 640px; border-radius: 18px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 10px #1d1d1d, 0 40px 80px -30px rgba(0,0,0,.9); color: #fff; text-decoration: none; }
+.dhero-video .hero-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.dhero-video::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,.75), transparent 45%); }
+.dhero-cap { position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; gap: 12px; align-items: center; font: 700 19px/1.2 var(--display); }
+.dhero-cap small { display: block; font-weight: 500; font-size: 14px; color: #ddd; }
+.dhero-cap .play { display: grid; place-items: center; width: 54px; height: 54px; padding-left: 3px; flex: none; border-radius: 50%; background: var(--line-yellow); color: #111; transition: transform .2s var(--ease); }
+.dhero-video:hover .play { transform: scale(1.08); }
+.dhero-video:active .play { transform: scale(.95); }
+.dhero-video:focus-visible { outline-offset: 12px; }
+.demo .bg-toggle { background: transparent; border-color: #555; color: #bbb; font-family: var(--display); }
+@media (max-width: 860px) {
+  .dhero-grid { grid-template-columns: 1fr; gap: var(--s8); padding-block: var(--s8) var(--s12); }
+  .dhero-media { justify-items: stretch; }
+  .dhero-video { aspect-ratio: 4 / 5; max-height: none; }
+  .dhero .bg-toggle { position: static; justify-self: start; }
+  .crow { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px 12px 10px; }
+  .crow-n { display: none; }
+  .crow .bullet { width: 40px; height: 40px; font-size: 22px; }
+  .crow-dest { font-size: 21px; }
+  .crow-via { font-size: 14px; }
+  .crow-eta { font-size: 32px; }
+}
+
+/* Mosaic band and tile wall */
+.mosaic { height: 22px; background: repeating-linear-gradient(90deg, var(--mosaic) 0 20px, #26388a 20px 22px, var(--mosaic) 22px 42px, #14205a 42px 44px);
+  border-block: 3px solid #0d1440; }
+.tiles { background-color: var(--tile); background-image: linear-gradient(var(--grout) 2px, transparent 2px), linear-gradient(90deg, var(--grout) 2px, transparent 2px);
+  background-size: 64px 48px; color: #111; }
+
+/* Section heads become black wall signs */
+.demo .section-head { align-items: center; }
+.wall-sign { display: inline-flex; align-items: center; gap: 18px; position: relative; padding: 22px 34px 18px; background: var(--sign); color: #fff;
+  box-shadow: 0 18px 30px -18px rgba(0,0,0,.55); }
+.on-dark .wall-sign { background: #1c1c1c; }
+.wall-sign::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: #fff; }
+.demo .wall-sign h2 { font-size: clamp(36px, 5vw, 60px); line-height: 1; }
+.demo .tiles .section-head p { color: #333; }
+.demo .drop-title { column-gap: .25em; }
+.demo .drop-mark { color: var(--line-orange); }
+@media (max-width: 640px) { .wall-sign { gap: 12px; padding: 18px 20px 14px; } .bullet--lg { width: 44px; height: 44px; font-size: 24px; } }
+
+/* Tour board */
+.legend { list-style: none; margin: 0 0 var(--s6); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); font: 600 15px/1.4 var(--display); color: #333; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.board { list-style: none; margin: 0; padding: 12px; display: grid; gap: 4px; background: var(--bezel); border-radius: 14px; color: #fff;
+  box-shadow: 0 30px 50px -30px rgba(10,20,40,.6); }
+.brow { display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 190px; gap: var(--s6); align-items: center;
+  padding: 16px 22px 16px 14px; background: linear-gradient(180deg, var(--screen), var(--screen-2)); }
+.brow--next { box-shadow: inset 0 0 0 2px var(--line-yellow); }
+.brow-city { font: 700 28px/1.1 var(--display); letter-spacing: -.01em; }
+.brow-venue { font: 500 16px/1.4 var(--display); color: #dfe6f3; }
+.brow-date { font: 600 18px/1.3 var(--display); }
+.brow-eta { font: 500 15px/1.4 var(--display); color: #c9d3e6; }
+.brow-eta.is-out { color: #fff; font-weight: 700; }
+.brow-tix { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.brow--multi .brow-tix { grid-column: 2 / -1; justify-content: flex-start; }
+.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; background: #fff; color: #111;
+  font: 700 15px/1.2 var(--display); text-decoration: none; white-space: nowrap; transition: background-color .15s linear, color .15s linear, transform .15s var(--ease); }
+.pill:hover { background: var(--line-yellow); }
+.pill:active { transform: scale(.97); }
+.pill--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.pill--ghost:hover { background: #fff; color: #111; }
+.pill[aria-disabled="true"] { background: transparent; color: #c9d3e6; box-shadow: inset 0 0 0 2px #5b6b8a; }
+.demo .tiles .shows-note { color: #333; }
+@media (max-width: 860px) {
+  .brow { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 14px; padding: 14px; }
+  .brow .bullet--md { width: 44px; height: 44px; font-size: 24px; grid-row: span 2; align-self: start; }
+  .brow-city { font-size: 22px; }
+  .brow-meta { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .brow-tix, .brow--multi .brow-tix { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
+  .pill { padding: 8px 14px; font-size: 14px; }
+}
+
+/* Watch: the black platform with screen-blue framing */
+.demo .watch { background: var(--sign); }
+.demo .watch .video { border: 0; border-radius: 14px; box-shadow: 0 0 0 10px #1d1d1d, 0 30px 60px -30px rgba(0,0,0,.9); }
+.demo .video .play { border: 0; border-radius: 999px; background: var(--line-yellow); box-shadow: none; font-family: var(--display); }
+.demo .watch-copy p { color: #d4d4d4; }
+.demo .follow { border-top-color: #333; }
+.demo .follow-label { font-family: var(--display); color: #d4d4d4; }
+.demo .follow-icons a { border-color: #fff; }
+.demo .follow-icons a:hover { background: var(--line-orange); border-color: var(--line-orange); }
+
+/* Merch on the tile wall */
+.demo .tee { border: 0; border-radius: 10px; box-shadow: 0 24px 40px -24px rgba(0,0,0,.45); }
+.demo .product h3 { font-size: clamp(32px, 4vw, 44px); line-height: 1; }
+.demo .price { font: 700 40px/1 var(--display); color: #111; letter-spacing: -.02em; }
+.demo .colors { font-family: var(--display); color: #333; }
+.demo .tiles .drop-more { color: #333; }
+
+/* Podcast and booking */
+.demo #podcast { background: var(--tile); color: #111; }
+.demo .pod-photo { border: 0; border-radius: 10px; box-shadow: 0 24px 40px -24px rgba(0,0,0,.45); }
+.demo .pod-photo figcaption { background: var(--sign); font-family: var(--display); }
+.demo .booking { background: var(--line-orange); border-top: 0; }
+.demo .contact { border: 0; border-radius: 10px; background: #fff; box-shadow: 0 24px 40px -24px rgba(60,20,0,.5); }
+.demo .contact h3 { font-size: 32px; }
+.demo .contact a.mail:hover { color: var(--line-blue); }
+
+/* Footer: one more station sign */
+.demo .site-foot { background: var(--sign); position: relative; }
+.demo .site-foot::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 3px; background: #fff; }
+.demo .site-foot nav a { font-family: var(--display); }
+
+/* Lightbox and FAM pop-up pick up the new face */
+.demo .lightbox .screen { border: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 10px #1d1d1d; }
+.demo .lb-close, .demo .fam-close { border: 0; border-radius: 999px; box-shadow: none; font-family: var(--display); }
+.demo .fam-pop { border: 0; border-radius: 14px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+.demo .fam-art { border-right: 0; }
+.demo .fam-pop h2 { color: #111; }
+
+@media (prefers-reduced-motion: reduce) { .dhero-cap .play, .pill { transition: none; } }
+.demo .booking .wall-sign h2 { color: #fff; }
