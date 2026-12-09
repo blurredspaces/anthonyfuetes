@@ -183,12 +183,19 @@ async function dubFetch(apiKey, days) {
   const cities = await get('cities');
   const referers = await get('referers');
   const country = c => { try { return COUNTRY.of(c); } catch { return c; } };
+  // US and Canada: "City, ST". Elsewhere: "City, Country".
+  const place = c => {
+    const known = v => v && v !== '*' && v !== 'Unknown';
+    if (!known(c.city)) return country(c.country);
+    const state = known(c.region) ? c.region.replace(/^\w+-/, '') : '';
+    return `${c.city}, ${['US', 'CA'].includes(c.country) && state ? state : country(c.country)}`;
+  };
   return {
     clicks: count.clicks || 0,
     prior: prior.clicks || 0,
     daily: (series || []).map(p => ({ date: p.start, clicks: p.clicks })),
     links: (links || []).slice(0, 10).map(l => ({ label: l.shortLink || `${l.domain}/${l.key}`, value: l.clicks, url: l.url, title: l.title || '' })),
-    cities: (cities || []).slice(0, 10).map(c => ({ label: c.city && c.city !== '*' ? `${c.city}, ${c.region && c.region !== '*' ? c.region.replace(/^\w+-/, '') : country(c.country)}` : country(c.country), value: c.clicks })),
+    cities: (cities || []).slice(0, 10).map(c => ({ label: place(c), value: c.clicks })),
     referers: (referers || []).slice(0, 8).map(r => ({ label: r.referer, value: r.clicks })),
   };
 }
