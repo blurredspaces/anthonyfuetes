@@ -38,37 +38,8 @@
 </header>
 
 <main class="dash wrap loading" id="dash" aria-busy="true">
-  <div class="dash-status">
-    <p class="live"><span class="live-dot" aria-hidden="true"></span><span id="live">Checking who's on the site</span></p>
-    <p class="updated" id="updated"></p>
-  </div>
-
-  <div class="dash-msg" id="msg" hidden></div>
-
-  <section class="kpis" aria-label="Totals">
-    <div class="card kpi"><p class="kpi-label">Visitors</p><p class="kpi-value" data-kpi="users">0</p><p class="kpi-change" data-change="users"></p></div>
-    <div class="card kpi"><p class="kpi-label">New visitors</p><p class="kpi-value" data-kpi="newUsers">0</p><p class="kpi-change" data-change="newUsers"></p></div>
-    <div class="card kpi"><p class="kpi-label">Visits</p><p class="kpi-value" data-kpi="sessions">0</p><p class="kpi-change" data-change="sessions"></p></div>
-    <div class="card kpi"><p class="kpi-label">Page views</p><p class="kpi-value" data-kpi="pageViews">0</p><p class="kpi-change" data-change="pageViews"></p></div>
-    <div class="card kpi"><p class="kpi-label">Avg. visit</p><p class="kpi-value" data-kpi="avgSessionSeconds">0s</p><p class="kpi-change" data-change="avgSessionSeconds"></p></div>
-  </section>
-
-  <section class="card trend" aria-labelledby="trend-title">
-    <h2 id="trend-title">Visitors per day</h2>
-    <div class="chart" id="chart"><div class="tip" id="tip" aria-hidden="true"></div></div>
-    <table class="sr-only" id="trend-table"><caption>Visitors per day</caption><thead><tr><th>Date</th><th>Visitors</th></tr></thead><tbody></tbody></table>
-  </section>
-
-  <div class="lists">
-    <section class="card" aria-labelledby="l-pages"><h2 id="l-pages">Top pages</h2><table class="rank" data-list="pages" data-cols="Page,Views"></table></section>
-    <section class="card" aria-labelledby="l-sources"><h2 id="l-sources">Where visits come from</h2><table class="rank" data-list="sources" data-cols="Source,Visits"></table></section>
-    <section class="card" aria-labelledby="l-cities"><h2 id="l-cities">Top cities</h2><p class="sub">Handy for routing tour dates</p><table class="rank" data-list="cities" data-cols="City,Visitors"></table></section>
-    <section class="card" aria-labelledby="l-clicks"><h2 id="l-clicks">Link clicks</h2><p class="sub">Tickets, socials and other links off the site</p><table class="rank" data-list="clicks" data-cols="Link,Clicks"></table></section>
-    <section class="card" aria-labelledby="l-devices"><h2 id="l-devices">Devices</h2><table class="rank" data-list="devices" data-cols="Device,Visitors"></table></section>
-  </div>
-
-  <section class="dub" id="dub" aria-labelledby="dub-title">
-    <div class="dub-head">
+  <section class="band" id="dub" aria-labelledby="dub-title">
+    <div class="band-head">
       <h2 id="dub-title">Short links</h2>
       <p class="sub">Clicks on links.theanthonyfuentes.com and dub.sh links, from Dub. Counts every click, including ones from Instagram, texts and emails that never touch the site.</p>
     </div>
@@ -84,9 +55,44 @@
       </div>
       <div class="lists">
         <section class="card" aria-labelledby="d-links"><h3 id="d-links">Top short links</h3><table class="rank" data-dub="links" data-cols="Link,Clicks"></table></section>
-        <section class="card" aria-labelledby="d-refs"><h3 id="d-refs">Where clicks come from</h3><table class="rank" data-dub="referers" data-cols="Source,Clicks"></table></section>
         <section class="card" aria-labelledby="d-cities"><h3 id="d-cities">Where people clicked</h3><p class="sub">Compare with tour cities</p><table class="rank" data-dub="cities" data-cols="Place,Clicks"></table></section>
+        <section class="card" aria-labelledby="d-refs"><h3 id="d-refs">Where clicks come from</h3><table class="rank" data-dub="referers" data-cols="Source,Clicks"></table></section>
       </div>
+    </div>
+  </section>
+
+  <section class="band" id="site" aria-labelledby="site-title">
+    <div class="band-head">
+      <h2 id="site-title">Website</h2>
+      <p class="sub">Visits to theanthonyfuentes.com, from Google Analytics.</p>
+    </div>
+    <div class="dash-status">
+      <p class="live"><span class="live-dot" aria-hidden="true"></span><span id="live">Checking who's on the site</span></p>
+      <p class="updated" id="updated"></p>
+    </div>
+
+    <div class="dash-msg" id="msg" hidden></div>
+
+    <div class="kpis" role="group" aria-label="Website totals">
+      <div class="card kpi"><p class="kpi-label">Visitors</p><p class="kpi-value" data-kpi="users">0</p><p class="kpi-change" data-change="users"></p></div>
+      <div class="card kpi"><p class="kpi-label">New visitors</p><p class="kpi-value" data-kpi="newUsers">0</p><p class="kpi-change" data-change="newUsers"></p></div>
+      <div class="card kpi"><p class="kpi-label">Visits</p><p class="kpi-value" data-kpi="sessions">0</p><p class="kpi-change" data-change="sessions"></p></div>
+      <div class="card kpi"><p class="kpi-label">Page views</p><p class="kpi-value" data-kpi="pageViews">0</p><p class="kpi-change" data-change="pageViews"></p></div>
+      <div class="card kpi"><p class="kpi-label">Avg. visit</p><p class="kpi-value" data-kpi="avgSessionSeconds">0s</p><p class="kpi-change" data-change="avgSessionSeconds"></p></div>
+    </div>
+
+    <section class="card trend" aria-labelledby="trend-title">
+      <h3 id="trend-title">Visitors per day</h3>
+      <div class="chart" id="chart"><div class="tip" id="tip" aria-hidden="true"></div></div>
+      <table class="sr-only" id="trend-table"><caption>Visitors per day</caption><thead><tr><th>Date</th><th>Visitors</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <div class="lists">
+      <section class="card" aria-labelledby="l-pages"><h3 id="l-pages">Top pages</h3><table class="rank" data-list="pages" data-cols="Page,Views"></table></section>
+      <section class="card" aria-labelledby="l-sources"><h3 id="l-sources">Where visits come from</h3><table class="rank" data-list="sources" data-cols="Source,Visits"></table></section>
+      <section class="card" aria-labelledby="l-cities"><h3 id="l-cities">Top cities</h3><p class="sub">Handy for routing tour dates</p><table class="rank" data-list="cities" data-cols="City,Visitors"></table></section>
+      <section class="card" aria-labelledby="l-clicks"><h3 id="l-clicks">Link clicks</h3><p class="sub">Tickets, socials and other links off the site</p><table class="rank" data-list="clicks" data-cols="Link,Clicks"></table></section>
+      <section class="card" aria-labelledby="l-devices"><h3 id="l-devices">Devices</h3><table class="rank" data-list="devices" data-cols="Device,Visitors"></table></section>
     </div>
   </section>
 </main>
