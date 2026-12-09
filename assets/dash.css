@@ -1,0 +1,87 @@
+/* Analytics dashboard (/dash) and its sign-in page */
+
+/* Sign in */
+.dash-login { min-height: 100dvh; display: grid; place-items: center; padding: var(--s6); background: var(--navy); }
+.login-card { width: min(400px, 100%); padding: var(--s12) var(--s8); background: var(--cream); color: var(--ink); border: var(--rule); border-radius: 6px; box-shadow: 10px 10px 0 var(--orange); }
+.login-mark { width: 56px; height: 56px; color: var(--orange); margin-bottom: var(--s4); }
+.login-card h1 { font-size: 64px; line-height: .9; margin-bottom: var(--s6); }
+.login-card form { display: flex; flex-direction: column; }
+.login-card label { font: 700 14px/1.4 var(--mono); margin: var(--s4) 0 var(--s2); }
+.login-card input { min-height: 48px; padding: 10px 14px; border: var(--rule); border-radius: 4px; background: var(--white); font: 400 18px var(--body); color: var(--ink); --focus: var(--royal); }
+.login-card .btn { margin-top: var(--s8); }
+.login-error { padding: 10px 14px; background: #fde5d6; border-left: 4px solid var(--orange-dk); font-weight: 700; }
+.login-note { color: var(--ink-70); }
+
+/* Dashboard shell */
+.dash-head { background: var(--navy); color: var(--cream); border-bottom: 4px solid var(--orange); }
+.dash-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 72px; flex-wrap: wrap; }
+.dash-brand { display: flex; align-items: center; gap: var(--s3); font: 400 32px/1 var(--display); text-transform: uppercase; text-decoration: none; }
+.dash-brand .af-mark { width: 36px; height: 36px; color: var(--orange); }
+.dash-tools { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+.range { display: inline-flex; border: 2px solid var(--cream); border-radius: 4px; overflow: hidden; }
+.range button { min-height: 40px; padding: 6px 14px; border: 0; background: transparent; color: var(--cream); font: 700 14px/1 var(--mono); cursor: pointer; transition: background-color .15s linear, color .15s linear; }
+.range button + button { border-left: 2px solid var(--cream); }
+.range button:hover { background: rgba(251, 246, 236, .15); }
+.range button:active { background: rgba(251, 246, 236, .3); }
+.range button[aria-pressed="true"] { background: var(--orange); color: var(--ink); }
+.signout { font: 700 14px/1 var(--mono); color: var(--cream); text-underline-offset: 4px; }
+.signout:hover { color: var(--orange); }
+
+.dash { padding-block: var(--s8) var(--s16); }
+.dash-status { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s6); }
+.live { display: inline-flex; align-items: center; gap: 10px; font: 700 16px/1.4 var(--mono); }
+.live .live-dot { width: 12px; height: 12px; }
+.updated { font: 400 14px/1.4 var(--mono); color: var(--ink-70); }
+.dash-msg { padding: var(--s6); border: var(--rule); border-radius: 6px; background: var(--white); margin-bottom: var(--s6); }
+.dash-msg strong { display: block; font: 400 32px/1 var(--display); text-transform: uppercase; margin-bottom: var(--s2); }
+.dash-msg code { font: 700 15px var(--mono); background: var(--cream-2); padding: 1px 6px; border-radius: 3px; }
+
+/* Cards: base surface, raised with a hard offset shadow */
+.card { background: var(--white); border: var(--rule); border-radius: 6px; box-shadow: 6px 6px 0 rgba(8, 19, 53, .14); padding: var(--s6); min-width: 0; }
+.card h2 { font-size: 32px; line-height: 1; margin-bottom: var(--s4); }
+.card .sub { font: 400 14px/1.4 var(--mono); color: var(--ink-70); margin: calc(var(--s4) * -1 + 4px) 0 var(--s4); }
+
+/* Headline numbers */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4); margin-bottom: var(--s6); }
+.kpi { padding: var(--s4) var(--s6) var(--s6); }
+.kpi-label { font: 700 14px/1.4 var(--mono); color: var(--ink-70); }
+.kpi-value { font: 400 64px/1 var(--display); color: var(--navy); margin-top: var(--s2); font-variant-numeric: tabular-nums; }
+.kpi-change { font: 700 14px/1.4 var(--mono); margin-top: var(--s2); color: var(--ink-70); }
+.kpi-change.up { color: #0b6b3a; }
+.kpi-change.down { color: var(--orange-dkr); }
+
+/* Trend chart */
+.trend { margin-bottom: var(--s6); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 260px; overflow: visible; }
+.chart .grid line { stroke: #e7e1d3; stroke-width: 1; }
+.chart .axis text { font: 400 12px var(--mono); fill: var(--ink-70); }
+.chart .area { fill: rgba(255, 98, 0, .12); }
+.chart .line { fill: none; stroke: var(--orange); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .cross { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .dot { fill: var(--orange); stroke: var(--white); stroke-width: 2; }
+.tip { position: absolute; top: 0; pointer-events: none; padding: 8px 12px; background: var(--navy); color: var(--cream); border-radius: 4px; font: 700 13px/1.4 var(--mono); white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity .12s linear; }
+.tip.show { opacity: 1; }
+
+/* Ranked lists with inline bars */
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+.rank { width: 100%; border-collapse: collapse; }
+.rank th { text-align: left; font: 700 13px/1.4 var(--mono); color: var(--ink-70); padding-bottom: var(--s2); border-bottom: 2px solid var(--ink); }
+.rank th:last-child, .rank td:last-child { text-align: right; padding-left: var(--s4); }
+.rank td { padding: 10px 0; border-bottom: 1px solid #e7e1d3; vertical-align: middle; }
+.rank .name { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.rank .bar { display: block; height: 6px; margin-top: 6px; background: var(--royal); border-radius: 0 4px 4px 0; min-width: 2px; }
+.rank .num { font: 700 16px var(--mono); font-variant-numeric: tabular-nums; }
+.rank td:first-child { max-width: 0; width: 100%; }
+.empty { color: var(--ink-70); font-style: italic; padding: var(--s4) 0; }
+
+/* Loading placeholders */
+.loading .kpi-value, .loading .chart, .loading .rank { opacity: .35; }
+
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lists { grid-template-columns: 1fr; }
+  .kpi-value { font-size: 48px; }
+  .chart svg { height: 200px; }
+}

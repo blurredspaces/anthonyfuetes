@@ -1,0 +1,116 @@
+// /api/dash: pulls the dashboard numbers from the Google Analytics Data API.
+// Needs these Netlify environment variables:
+//   GA4_PROPERTY_ID          the numeric GA4 property ID
+//   GA_SERVICE_ACCOUNT_JSON  the full JSON key of a service account with Viewer access to the property
+//   DASH_USER, DASH_PASSWORD the dashboard login (checked again here, not only at the edge)
+import crypto from 'node:crypto';
+
+const COOKIE = 'af_dash';
+const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+const b64url = buf => Buffer.from(buf).toString('base64url');
+
+function signedIn(req) {
+  const user = process.env.DASH_USER, pass = process.env.DASH_PASSWORD;
+  if (!user || !pass) return false;
+  const raw = (req.headers.get('cookie') || '').split(/;\s*/).find(c => c.startsWith(COOKIE + '='));
+  if (!raw) return false;
+  const [exp, sig] = raw.slice(COOKIE.length + 1).split('.');
+  if (!exp || !sig || Number(exp) < Date.now() / 1000) return false;
+  const want = crypto.createHmac('sha256', user + ':' + pass).update('af-dash:' + exp).digest('hex');
+  return sig.length === want.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+}
+
+// Service account to short-lived access token (JWT bearer flow). Cached while the function stays warm.
+let cached = { token: null, until: 0 };
+async function accessToken(key) {
+  if (cached.token && Date.now() < cached.until) return cached.token;
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claims = b64url(JSON.stringify({
+    iss: key.client_email, scope: 'https://www.googleapis.com/auth/analytics.readonly',
+    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
+  }));
+  const sig = crypto.createSign('RSA-SHA256').update(`${head}.${claims}`).sign(key.private_key, 'base64url');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claims}.${sig}` }),
+  });
+  const out = await res.json();
+  if (!res.ok) throw new Error('Google sign-in failed: ' + (out.error_description || out.error || res.status));
+  cached = { token: out.access_token, until: Date.now() + (out.expires_in - 120) * 1000 };
+  return cached.token;
+}
+
+async function ga(path, token, body) {
+  const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/${path}`, {
+    method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const out = await res.json();
+  if (!res.ok) throw new Error('Google Analytics: ' + (out.error?.message || res.status));
+  return out;
+}
+
+// GA rows to plain objects: { dims: [...], vals: [...] }
+const rows = r => (r.rows || []).map(x => ({ dims: (x.dimensionValues || []).map(d => d.value), vals: x.metricValues.map(m => Number(m.value)) }));
+
+export default async (req) => {
+  if (!signedIn(req)) return json({ error: 'Sign in at /dash first.' }, 401);
+
+  const property = process.env.GA4_PROPERTY_ID;
+  let key;
+  try { key = JSON.parse(process.env.GA_SERVICE_ACCOUNT_JSON || ''); } catch { key = null; }
+  if (!property || !key?.client_email || !key?.private_key) {
+    return json({ error: 'Add GA4_PROPERTY_ID and GA_SERVICE_ACCOUNT_JSON in Netlify, then redeploy.' }, 503);
+  }
+
+  const days = [7, 28, 90].includes(Number(new URL(req.url).searchParams.get('days'))) ? Number(new URL(req.url).searchParams.get('days')) : 28;
+  const current = { startDate: `${days - 1}daysAgo`, endDate: 'today', name: 'current' };
+  const previous = { startDate: `${days * 2 - 1}daysAgo`, endDate: `${days}daysAgo`, name: 'previous' };
+  const top = (dimensions, metric, limit) => ({
+    dateRanges: [current], dimensions: dimensions.map(name => ({ name })), metrics: [{ name: metric }],
+    orderBys: [{ metric: { metricName: metric }, desc: true }], limit,
+  });
+
+  try {
+    const token = await accessToken(key);
+    const base = `properties/${property}`;
+    const [a, b, live] = await Promise.all([
+      ga(`${base}:batchRunReports`, token, { requests: [
+        { dateRanges: [current, previous], metrics: ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'averageSessionDuration'].map(name => ({ name })) },
+        { dateRanges: [current], dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 },
+        top(['pagePath'], 'screenPageViews', 8),
+        top(['sessionSource'], 'sessions', 8),
+        top(['city', 'region'], 'activeUsers', 10),
+      ] }),
+      ga(`${base}:batchRunReports`, token, { requests: [
+        top(['deviceCategory'], 'activeUsers', 5),
+        { ...top(['linkUrl'], 'eventCount', 10), dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'click' } } } },
+      ] }),
+      ga(`${base}:runRealtimeReport`, token, { metrics: [{ name: 'activeUsers' }] }),
+    ]);
+
+    const [totals, daily, pages, sources, cities] = a.reports;
+    const [devices, clicks] = b.reports;
+    const byRange = Object.fromEntries(rows(totals).map(r => [r.dims[0], r.vals]));
+    const names = ['users', 'newUsers', 'sessions', 'pageViews', 'avgSessionSeconds'];
+    const pick = v => Object.fromEntries(names.map((n, i) => [n, v ? v[i] : 0]));
+
+    return json({
+      days,
+      updated: new Date().toISOString(),
+      liveUsers: rows(live)[0]?.vals[0] || 0,
+      totals: { current: pick(byRange.current), previous: pick(byRange.previous) },
+      daily: rows(daily).map(r => ({ date: r.dims[0], users: r.vals[0] })),
+      pages: rows(pages).map(r => ({ label: r.dims[0], value: r.vals[0] })),
+      sources: rows(sources).map(r => ({ label: r.dims[0], value: r.vals[0] })),
+      cities: rows(cities).filter(r => r.dims[0] !== '(not set)').map(r => ({ label: `${r.dims[0]}, ${r.dims[1]}`, value: r.vals[0] })),
+      devices: rows(devices).map(r => ({ label: r.dims[0], value: r.vals[0] })),
+      clicks: rows(clicks).map(r => ({ label: r.dims[0], value: r.vals[0] })),
+    });
+  } catch (err) {
+    return json({ error: err.message }, 502);
+  }
+};
+
+export const config = { path: '/api/dash' };
