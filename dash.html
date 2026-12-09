@@ -130,9 +130,21 @@
     (typeof SHOWS === 'undefined' ? [] : SHOWS).forEach(show => show.tickets.forEach(t => { byShort[bare(t.url)] = { show, t }; }));
     const byDest = {};
     (known || []).forEach(k => { const m = byShort[bare(k.shortLink)]; if (m && k.url) byDest[dest(k.url)] ||= m; });
+    // Last resort: a city named in the slug, like AF-Denver-Dec17. A month and day in the slug picks between shows in the same city.
+    const shows = typeof SHOWS === 'undefined' ? [] : SHOWS;
+    const byCity = key => {
+      const k = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const hits = shows.filter(s => { const c = s.city.split(',')[0].toLowerCase().replace(/[^a-z0-9]/g, ''); return c.length > 3 && k.includes(c); });
+      if (!hits.length) return null;
+      const day = hits.find(s => { const [, m, d] = s.start.split('-').map(Number); return k.includes(MON[m - 1].toLowerCase() + d); });
+      const show = day || hits[0];
+      return { show, t: {} };
+    };
     return links.map(l => {
       const slug = dubLabel.links(l.label);
-      const m = byShort[bare(l.label)] || (l.url && byDest[dest(l.url)]);
+      const key = bare(l.label).split('/').slice(1).join('/');
+      if (!key) return { ...l, name: 'Homepage link', meta: 'links.theanthonyfuentes.com' };
+      const m = byShort[bare(l.label)] || (l.url && byDest[dest(l.url)]) || byCity(key);
       if (m) {
         const when = m.t.label || showWhen(m.show);
         return { ...l, name: `${m.show.venue}, ${m.show.city}`, meta: `${when}, ${slug}` };
