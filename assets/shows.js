@@ -9,7 +9,7 @@ const SHOWS = [
     { label: 'Dec 12, 8:30pm', url: 'https://dub.sh/UPkZyVD' } ] },
   // Sold out: the button becomes a waiting list link.
   { start: '2026-12-13', venue: 'Comedy Connection', city: 'East Providence, RI', soldOut: true, tickets: [{ url: 'https://links.theanthonyfuentes.com/af-prov-dec13' }] },
-  { start: '2026-12-17', venue: 'Comedy Works South', city: 'Denver, CO', tickets: [{ url: 'https://dub.sh/USDIEaf' }] },
+  { start: '2026-12-17', venue: 'Comedy Works South', city: 'Denver, CO', tickets: [{ url: 'https://links.theanthonyfuentes.com/af-dev-dec17' }] },
   { start: '2026-12-18', venue: 'Catacombs Cabaret', city: 'Toronto, ON', tickets: [{ url: 'https://www.eventbrite.com/e/anthony-fuentes-tickets-1993710717425' }] },
   { start: '2027-01-06', venue: 'Zanies Rosemont', city: 'Rosemont, IL', tickets: [{ url: 'https://dub.sh/qByeJVA' }] },
   { start: '2027-01-14', end: '2027-01-15', venue: 'Hilarities 4th Street Theatre', city: 'Cleveland, OH', note: 'Thu 7pm, Fri 6:30pm and 9:15pm', tickets: [{ url: 'https://links.theanthonyfuentes.com/af-cle-jan14' }] },
