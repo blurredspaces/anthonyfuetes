@@ -107,7 +107,7 @@
     clicks: v => v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
   };
   const dubLabel = {
-    links: v => v.replace(/^https?:\/\/links\.theanthonyfuentes\.com/, '').replace(/^https?:\/\//, ''),
+    links: v => v.replace(/^https?:\/\/links\.theanthonyfuentes\.com/, '').replace(/^https?:\/\//, '').replace(/\/$/, '') || 'links.theanthonyfuentes.com (no slug)',
     referers: v => v === '(direct)' ? 'Direct (texts, apps, typed)' : v,
     cities: v => v,
   };

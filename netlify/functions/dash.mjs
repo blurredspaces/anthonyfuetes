@@ -148,11 +148,17 @@ async function dubReport(days) {
 
 async function dubFetch(apiKey, days) {
   const day = 86400000, now = Date.now();
-  const startOf = n => { const d = new Date(now - n * day); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); };
+  // Midnight Eastern, n days ago, as a UTC timestamp (matches the Eastern daily buckets).
+  const startOf = n => {
+    const t = new Date(now - n * day);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', timeZoneName: 'shortOffset' }).formatToParts(t).map(x => [x.type, x.value]));
+    const off = Number((parts.timeZoneName.match(/GMT([+-]\d+)/) || [0, -5])[1]);
+    return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day, -off)).toISOString();
+  };
   const range = { start: startOf(days - 1), end: new Date(now).toISOString() };
   const before = { start: startOf(days * 2 - 1), end: startOf(days - 1) };
   const get = async (groupBy, r = range) => {
-    const q = new URLSearchParams({ event: 'clicks', groupBy, ...r });
+    const q = new URLSearchParams({ event: 'clicks', groupBy, timezone: 'America/New_York', ...r });
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(`https://api.dub.co/analytics?${q}`, { headers: { authorization: `Bearer ${apiKey}` } });
       const out = await res.json().catch(() => ({}));
