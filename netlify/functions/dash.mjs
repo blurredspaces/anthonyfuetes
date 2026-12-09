@@ -128,28 +128,54 @@ async function gaReport(days) {
 // Dub short links (links.theanthonyfuentes.com, dub.sh): clicks from the Dub analytics API.
 // Needs DUB_API_KEY (a workspace key starting dub_, read-only is enough). Dub analytics requires a Pro plan.
 const COUNTRY = new Intl.DisplayNames(['en'], { type: 'region' });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// Dub rate-limits analytics calls, so results are kept for 5 minutes per range while the function stays warm.
+const dubCache = new Map();
 async function dubReport(days) {
   const apiKey = (process.env.DUB_API_KEY || '').trim();
   if (!apiKey) return null;
+  const hit = dubCache.get(days);
+  if (hit && Date.now() - hit.at < 5 * 60000) return hit.data;
+  try {
+    const data = await dubFetch(apiKey, days);
+    dubCache.set(days, { at: Date.now(), data });
+    return data;
+  } catch (err) {
+    if (hit) return { ...hit.data, stale: true }; // older numbers beat an error
+    throw err;
+  }
+}
+
+async function dubFetch(apiKey, days) {
   const day = 86400000, now = Date.now();
   const startOf = n => { const d = new Date(now - n * day); d.setUTCHours(0, 0, 0, 0); return d.toISOString(); };
   const range = { start: startOf(days - 1), end: new Date(now).toISOString() };
   const before = { start: startOf(days * 2 - 1), end: startOf(days - 1) };
   const get = async (groupBy, r = range) => {
     const q = new URLSearchParams({ event: 'clicks', groupBy, ...r });
-    const res = await fetch(`https://api.dub.co/analytics?${q}`, { headers: { authorization: `Bearer ${apiKey}` } });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(`https://api.dub.co/analytics?${q}`, { headers: { authorization: `Bearer ${apiKey}` } });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok) return out;
+      if (res.status === 429 && attempt < 3) {
+        const after = Number(res.headers.get('retry-after'));
+        await wait(Math.min(after > 0 ? after * 1000 : 700 * (attempt + 1), 2500));
+        continue;
+      }
       const msg = out.error?.message || `status ${res.status}`;
       if (res.status === 401) throw new Error('Dub rejected DUB_API_KEY. Create a new key in Dub (Settings, API Keys) and update it in Netlify.');
       if (res.status === 403) throw new Error('Dub says: ' + msg + ' (link analytics needs a Dub Pro plan and a key that can read analytics).');
+      if (res.status === 429) throw new Error('Dub is limiting requests right now. Reload in a minute.');
       throw new Error('Dub: ' + msg);
     }
-    return out;
   };
-  const [count, prior, series, links, cities, referers] = await Promise.all([
-    get('count'), get('count', before), get('timeseries'), get('top_links'), get('cities'), get('referers'),
-  ]);
+  // One at a time: Dub turns away bursts of parallel analytics calls.
+  const count = await get('count');
+  const prior = await get('count', before);
+  const series = await get('timeseries');
+  const links = await get('top_links');
+  const cities = await get('cities');
+  const referers = await get('referers');
   const country = c => { try { return COUNTRY.of(c); } catch { return c; } };
   return {
     clicks: count.clicks || 0,
