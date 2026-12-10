@@ -13,6 +13,7 @@ const SHOWS = [
   { start: '2026-12-18', venue: 'Catacombs Cabaret', city: 'Toronto, ON', tickets: [{ url: 'https://www.eventbrite.com/e/anthony-fuentes-tickets-1993710717425' }] },
   { start: '2027-01-06', special: 'Anthony Fuentes Special Event', venue: 'Zanies Rosemont', city: 'Rosemont, IL', tickets: [{ url: 'https://dub.sh/qByeJVA' }] },
   { start: '2027-01-14', end: '2027-01-15', venue: 'Hilarities 4th Street Theatre', city: 'Cleveland, OH', note: 'Thu 7pm, Fri 6:30pm and 9:15pm', tickets: [{ url: 'https://links.theanthonyfuentes.com/af-cle-jan14' }] },
+  { start: '2027-01-22', end: '2027-01-23', venue: 'The Port Comedy Club', city: 'Baltimore, MD', note: 'Fri 7:30pm and 9:45pm, Sat 7pm and 9:30pm', tickets: [{ url: 'https://links.theanthonyfuentes.com/md22' }] },
   { start: '2027-01-30', venue: 'Silverthorn Wine & Grill', city: 'Spring Hill, FL', tickets: [{ url: 'https://dub.sh/ItQUTTt' }] },
   { start: '2027-02-04', venue: 'Funny Bone Comedy Club', city: 'Hartford, CT', tickets: [{ url: 'https://dub.sh/lgJX9yG' }] },
   { start: '2027-02-20', venue: 'Stress Factory', city: 'New Brunswick, NJ', note: '7pm', tickets: [{ url: 'https://links.theanthonyfuentes.com/afnjfeb20' }] },
