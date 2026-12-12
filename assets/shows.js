@@ -2,9 +2,6 @@
 // Edit this list; shows drop off the homepage the day after their last night.
 const SHOWS = [
   { start: '2026-12-10', end: '2026-12-12', venue: 'DC Comedy Loft', city: 'Washington, DC', tickets: [
-    { label: 'Dec 10, 7:30pm', url: 'https://dub.sh/HYZo7ni' },
-    { label: 'Dec 11, 7:30pm', url: 'https://dub.sh/HYZo7ni-copy' },
-    { label: 'Dec 11, 9:45pm', url: 'https://dub.sh/AF-DCA-11-914' },
     { label: 'Dec 12, 6:00pm', url: 'https://dub.sh/AF-DC-12' },
     { label: 'Dec 12, 8:30pm', url: 'https://dub.sh/UPkZyVD' } ] },
   // Sold out: the button becomes a waiting list link.
