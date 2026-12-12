@@ -35,3 +35,9 @@
   for = "/demo*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# /shop-test is a hidden page for trying the Shopify buy buttons: keep it out of search.
+[[headers]]
+  for = "/shop-test*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
