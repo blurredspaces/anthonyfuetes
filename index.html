@@ -72,6 +72,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </div>
 </header>
 
+<div class="ticker" id="ticker" role="region" aria-label="Upcoming shows" hidden>
+  <a class="ticker-next" id="ticker-next" href="#tour"><span class="ticker-tag">Next show</span><span class="ticker-next-text" id="ticker-next-text"></span><span class="ticker-cta">Tickets</span></a>
+  <div class="ticker-track"><div class="ticker-run" id="ticker-run"></div></div>
+</div>
+
 <main id="top">
   <section class="hero hero--video on-dark" aria-labelledby="hero-title">
     <div class="hero-stage">
@@ -91,16 +96,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
       </div>
     </div>
-    <div class="next-bar" id="next-bar" hidden>
-      <div class="wrap">
-        <div class="next-info">
-          <p class="next-when"><span class="live-dot" aria-hidden="true"></span><span id="next-count">Next show</span></p>
-          <p class="next-venue" id="next-venue"></p>
-          <p class="next-meta"><span id="next-meta"></span> <a class="textlink" href="#tour">See all dates</a></p>
-          <span class="glow"><a class="btn btn--glow" id="next-btn" href="#tour">Tickets</a></span>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section class="section" id="tour" aria-labelledby="tour-title">
@@ -109,6 +104,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="wall-sign"><span class="bullet bullet--lg" style="--c:var(--line-orange)" aria-hidden="true">T</span><h2 id="tour-title">Tour dates</h2></div>
       </div>
       <ul class="shows" id="shows"></ul>
+      <button class="btn btn--ghost shows-toggle" id="shows-toggle" type="button" aria-expanded="false" aria-controls="shows" hidden>See all dates</button>
       <p class="shows-note" id="shows-note">More dates get added all the time. Follow <a class="textlink" href="https://www.instagram.com/anthonyfuentescomeedy/">@anthonyfuentescomeedy</a> to hear first.</p>
     </div>
   </section>
@@ -255,13 +251,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
 
   const list = document.getElementById('shows');
+  const countdown = s => {
+    const start = parse(s.start), end = parse(s.end || s.start);
+    const days = Math.round((start - today) / 864e5);
+    if (start <= today) return end > today ? `On now, through ${MONTHS[end.getMonth()]} ${end.getDate()}` : 'Tonight';
+    return days === 1 ? 'Tomorrow night' : `In ${days} days`;
+  };
+  const SHOWS_VISIBLE = 6;
   upcoming.forEach((s, i) => {
     const d = dateParts(s);
-    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') + (s.special ? ' show--special' : '') });
+    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') + (s.special ? ' show--special' : '') + (i >= SHOWS_VISIBLE ? ' show--more' : '') });
     const num = el('div', { class: 'num' });
     num.append(el('b', { 'aria-hidden': 'true' }, d.big), el('span', {}, d.small));
     const info = el('div');
-    if (i === 0) { const tag = el('p', { class: 'next-tag' }); tag.append(el('span', { class: 'live-dot', 'aria-hidden': 'true' }), 'Next show'); info.append(tag); }
+    if (i === 0) { const tag = el('p', { class: 'next-tag' }); tag.append(el('span', { class: 'live-dot', 'aria-hidden': 'true' }), `Next show \u00b7 ${countdown(s)}`); info.append(tag); }
     if (s.soldOut) info.append(el('p', { class: 'sold-tag' }, 'Sold out'));
     if (s.special) {
       const tag = el('p', { class: 'special-tag' }); tag.append(el('span', { class: 'star', 'aria-hidden': 'true' }, '\u2605'), 'Special event'); info.append(tag);
@@ -284,32 +287,51 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     list.append(li);
   });
 
-  // Next show bar under the hero video: one glowing ticket button, details beneath it.
+  // Show the next few dates; the rest stay in the page and expand in place.
+  const toggle = document.getElementById('shows-toggle');
+  if (upcoming.length > SHOWS_VISIBLE) {
+    const more = upcoming.length - SHOWS_VISIBLE;
+    list.classList.add('is-collapsed');
+    toggle.textContent = `See all dates (${more} more)`;
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const open = list.classList.toggle('is-collapsed') === false;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Show fewer dates' : `See all dates (${more} more)`;
+      if (!open) document.getElementById('tour').scrollIntoView({ block: 'start' });
+    });
+  }
+
+  // Ticker above the header: next show pinned with its ticket link, the rest scroll by.
   if (upcoming.length) {
-    const n = upcoming[0], d = dateParts(n);
-    const start = parse(n.start), end = parse(n.end || n.start);
-    const days = Math.round((start - today) / 864e5);
-    const count = start <= today ? (end > today ? `On now, through ${MONTHS[end.getMonth()]} ${end.getDate()}` : 'Tonight')
-      : days === 1 ? 'Tomorrow night' : `In ${days} days`;
-    const weekday = start.toLocaleDateString('en-US', { weekday: 'long' });
-    const btn = document.getElementById('next-btn');
-    const link = t => { btn.href = ticketUrl(n, t.url); btn.target = '_blank'; btn.rel = 'noopener'; const data = ticketData(n, t); for (const k in data) btn.setAttribute(k, data[k]); };
-    const short = d.small.replace(/^([A-Z])([A-Z]+)/, (m, a, b) => a + b.toLowerCase());
-    if (n.soldOut && n.tickets.length) {
-      link(n.tickets[0]);
-      btn.textContent = 'Sold out: join waiting list';
-      btn.setAttribute('aria-label', `Sold out. Join the waiting list for ${n.venue}, ${d.full} (opens in a new tab)`);
-    } else if (n.tickets.length === 1) {
-      link(n.tickets[0]);
-      btn.textContent = `Tickets for ${short}`;
-      btn.setAttribute('aria-label', `Tickets for ${n.venue}, ${d.full} (opens in a new tab)`);
+    const n = upcoming[0], nd = dateParts(n);
+    const tn = document.getElementById('ticker-next');
+    document.getElementById('ticker-next-text').textContent = `${nd.small} \u00b7 ${n.city}`;
+    if (n.tickets.length === 1 && !n.soldOut) {
+      tn.href = ticketUrl(n, n.tickets[0].url); tn.target = '_blank'; tn.rel = 'noopener';
+      const data = ticketData(n, n.tickets[0]); for (const k in data) tn.setAttribute(k, data[k]);
+      tn.setAttribute('aria-label', `Next show: ${n.venue}, ${n.city}, ${nd.full}. Tickets (opens in a new tab)`);
     } else {
-      btn.textContent = n.tickets.length ? `Pick a ${short} show` : `See ${short} details`;
+      tn.setAttribute('aria-label', `Next show: ${n.venue}, ${n.city}, ${nd.full}. See tickets in tour dates`);
     }
-    document.getElementById('next-count').textContent = `Next show: ${count}`;
-    document.getElementById('next-venue').textContent = n.venue;
-    document.getElementById('next-meta').textContent = `${n.city}. ${weekday}, ${d.full}.${n.note ? ' ' + n.note + '.' : ''}`;
-    document.getElementById('next-bar').hidden = false;
+    const rest = upcoming.slice(1);
+    const run = document.getElementById('ticker-run');
+    if (rest.length) {
+      const group = copy => {
+        const g = el('ul', { class: 'ticker-group' });
+        if (copy) g.setAttribute('aria-hidden', 'true');
+        rest.forEach(s => {
+          const a = el('a', { href: '#tour' });
+          if (copy) a.tabIndex = -1;
+          a.append(el('b', {}, dateParts(s).small), ` ${s.city}`);
+          const li = el('li'); li.append(a); g.append(li);
+        });
+        return g;
+      };
+      run.append(group(false), group(true));
+      run.style.setProperty('--ticker-time', `${Math.max(30, rest.length * 4)}s`);
+    }
+    document.getElementById('ticker').hidden = false;
   }
 
   if (!upcoming.length) {
