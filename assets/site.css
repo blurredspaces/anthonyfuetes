@@ -213,6 +213,8 @@ p { margin: 0; }
 .times { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: flex-end; }
 .times .btn { font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
 .show--multi .times { grid-column: 2 / -1; justify-content: flex-start; }
+.shows.is-collapsed .show--more { display: none; }
+.shows-toggle { margin-top: var(--s6); }
 .shows-note { margin-top: var(--s8); color: var(--ink-70); font-size: 16px; }
 /* The next show gets the navy block so it reads first */
 .show--next { background: var(--navy); color: var(--cream); padding: var(--s8) var(--s6); box-shadow: inset 8px 0 0 var(--orange); --focus: var(--orange); }

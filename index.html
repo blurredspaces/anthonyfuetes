@@ -109,6 +109,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <div class="wall-sign"><span class="bullet bullet--lg" style="--c:var(--line-orange)" aria-hidden="true">T</span><h2 id="tour-title">Tour dates</h2></div>
       </div>
       <ul class="shows" id="shows"></ul>
+      <button class="btn btn--ghost shows-toggle" id="shows-toggle" type="button" aria-expanded="false" aria-controls="shows" hidden>See all dates</button>
       <p class="shows-note" id="shows-note">More dates get added all the time. Follow <a class="textlink" href="https://www.instagram.com/anthonyfuentescomeedy/">@anthonyfuentescomeedy</a> to hear first.</p>
     </div>
   </section>
@@ -255,9 +256,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; };
 
   const list = document.getElementById('shows');
+  const SHOWS_VISIBLE = 6;
   upcoming.forEach((s, i) => {
     const d = dateParts(s);
-    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') + (s.special ? ' show--special' : '') });
+    const li = el('li', { class: 'show' + (s.tickets.length > 2 ? ' show--multi' : '') + (i === 0 ? ' show--next' : '') + (s.special ? ' show--special' : '') + (i >= SHOWS_VISIBLE ? ' show--more' : '') });
     const num = el('div', { class: 'num' });
     num.append(el('b', { 'aria-hidden': 'true' }, d.big), el('span', {}, d.small));
     const info = el('div');
@@ -283,6 +285,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     li.append(num, info, times);
     list.append(li);
   });
+
+  // Show the next few dates; the rest stay in the page and expand in place.
+  const toggle = document.getElementById('shows-toggle');
+  if (upcoming.length > SHOWS_VISIBLE) {
+    const more = upcoming.length - SHOWS_VISIBLE;
+    list.classList.add('is-collapsed');
+    toggle.textContent = `See all dates (${more} more)`;
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const open = list.classList.toggle('is-collapsed') === false;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Show fewer dates' : `See all dates (${more} more)`;
+      if (!open) document.getElementById('tour').scrollIntoView({ block: 'start' });
+    });
+  }
 
   // Next show bar under the hero video: one glowing ticket button, details beneath it.
   if (upcoming.length) {
