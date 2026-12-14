@@ -58,6 +58,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </svg>
 <a class="skip" href="#tour">Skip to tour dates</a>
 
+<div class="ticker" id="ticker" role="region" aria-label="Upcoming shows" hidden>
+  <a class="ticker-next" id="ticker-next" href="#tour"><span class="ticker-tag">Next show</span><span class="ticker-next-text" id="ticker-next-text"></span><span class="ticker-cta">Tickets</span></a>
+  <div class="ticker-track"><div class="ticker-run" id="ticker-run"></div></div>
+</div>
+
 <header class="site-head sign on-dark">
   <div class="wrap">
     <a class="mark" href="#top"><svg class="af-mark" viewBox="0 0 212 212" aria-hidden="true" focusable="false"><circle cx="106" cy="106" r="106" fill="currentColor" mask="url(#af-cut)"/></svg><span>Anthony Fuentes</span></a>
@@ -299,6 +304,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       toggle.textContent = open ? 'Show fewer dates' : `See all dates (${more} more)`;
       if (!open) document.getElementById('tour').scrollIntoView({ block: 'start' });
     });
+  }
+
+  // Ticker above the header: next show pinned with its ticket link, the rest scroll by.
+  if (upcoming.length) {
+    const n = upcoming[0], nd = dateParts(n);
+    const tn = document.getElementById('ticker-next');
+    document.getElementById('ticker-next-text').textContent = `${nd.small} \u00b7 ${n.city}`;
+    if (n.tickets.length === 1 && !n.soldOut) {
+      tn.href = ticketUrl(n, n.tickets[0].url); tn.target = '_blank'; tn.rel = 'noopener';
+      const data = ticketData(n, n.tickets[0]); for (const k in data) tn.setAttribute(k, data[k]);
+      tn.setAttribute('aria-label', `Next show: ${n.venue}, ${n.city}, ${nd.full}. Tickets (opens in a new tab)`);
+    } else {
+      tn.setAttribute('aria-label', `Next show: ${n.venue}, ${n.city}, ${nd.full}. See tickets in tour dates`);
+    }
+    const rest = upcoming.slice(1);
+    const run = document.getElementById('ticker-run');
+    if (rest.length) {
+      const group = copy => {
+        const g = el('ul', { class: 'ticker-group' });
+        if (copy) g.setAttribute('aria-hidden', 'true');
+        rest.forEach(s => {
+          const a = el('a', { href: '#tour' });
+          if (copy) a.tabIndex = -1;
+          a.append(el('b', {}, dateParts(s).small), ` ${s.city}`);
+          const li = el('li'); li.append(a); g.append(li);
+        });
+        return g;
+      };
+      run.append(group(false), group(true));
+      run.style.setProperty('--ticker-time', `${Math.max(30, rest.length * 4)}s`);
+    }
+    document.getElementById('ticker').hidden = false;
   }
 
   // Next show bar under the hero video: one glowing ticket button, details beneath it.
