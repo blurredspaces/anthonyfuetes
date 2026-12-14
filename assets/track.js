@@ -10,6 +10,12 @@
 
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 
+  // Meta Test events: open the site with ?test_event_code=TEST12345 (the code shown in Events Manager)
+  // and the server copy of each event from this tab shows up there right away.
+  const testParam = new URLSearchParams(location.search).get('test_event_code');
+  if (testParam && /^TEST\w{1,20}$/.test(testParam)) sessionStorage.setItem('af_test_event_code', testParam);
+  const testCode = sessionStorage.getItem('af_test_event_code') || undefined;
+
   // Meta Pixel: only once the ID is known, and never on a local preview.
   if (!local) {
     fetch('/api/meta').then(r => r.ok ? r.json() : {}).then(cfg => {
@@ -64,7 +70,7 @@
     if (window.fbq) window.fbq('trackCustom', 'TicketClick', custom, { eventID: eventId });
 
     if (!local) {
-      const body = JSON.stringify({ event_name: 'TicketClick', event_id: eventId, event_source_url: location.href, custom_data: custom });
+      const body = JSON.stringify({ event_name: 'TicketClick', event_id: eventId, event_source_url: location.href, custom_data: custom, test_event_code: testCode });
       const sent = navigator.sendBeacon && navigator.sendBeacon('/api/meta', new Blob([body], { type: 'application/json' }));
       if (!sent) fetch('/api/meta', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
     }

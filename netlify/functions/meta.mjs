@@ -6,6 +6,7 @@
 //   META_PIXEL_ID          the Pixel (dataset) ID from Meta Events Manager
 //   META_CAPI_TOKEN        a Conversions API access token for that Pixel (Events Manager, Settings)
 //   META_TEST_EVENT_CODE   optional, shows server events under Test events while checking the setup
+//                          (or open the site with ?test_event_code=TEST... for one browser tab only)
 const GRAPH = 'https://graph.facebook.com/v25.0';
 const EVENTS = new Set(['TicketClick']);
 const SITE = /(^|\.)theanthonyfuentes\.com$|\.netlify\.app$/;
@@ -56,7 +57,7 @@ export default async (req, context) => {
     },
   };
   const payload = { data: [event] };
-  const test = (process.env.META_TEST_EVENT_CODE || '').trim();
+  const test = (typeof body.test_event_code === 'string' && /^TEST\w{1,20}$/.test(body.test_event_code)) ? body.test_event_code : (process.env.META_TEST_EVENT_CODE || '').trim();
   if (test) payload.test_event_code = test;
 
   try {
