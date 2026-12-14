@@ -41,11 +41,15 @@
   <section class="band" id="tickets" aria-labelledby="tix-title">
     <div class="band-head">
       <h2 id="tix-title">Ticket clicks</h2>
-      <p class="sub">Clicks on the ticket buttons on theanthonyfuentes.com, from Google Analytics. The same clicks go to Meta as TicketClick, so ads can be judged on them.</p>
+      <p class="sub">Clicks on the ticket buttons on theanthonyfuentes.com, from Google Analytics. The same clicks go to Meta as TicketClick, so ads can be judged on them. <a href="https://business.facebook.com/events_manager2/list/dataset/1678710440406514/overview" target="_blank" rel="noopener">Open in Meta Events Manager</a></p>
     </div>
     <div class="tix-body" id="tix-body">
       <div class="tix-top">
-        <div class="card kpi"><p class="kpi-label">Ticket clicks</p><p class="kpi-value" id="tix-clicks">0</p><p class="kpi-change" id="tix-change"></p></div>
+        <div class="tix-kpis">
+          <div class="card kpi"><p class="kpi-label">Ticket clicks</p><p class="kpi-value" id="tix-clicks">0</p><p class="kpi-change" id="tix-change"></p></div>
+          <div class="card kpi"><p class="kpi-label">From Meta ads</p><p class="kpi-value" id="tix-meta">0</p><p class="kpi-change" id="tix-meta-change"></p></div>
+          <div class="card kpi"><p class="kpi-label">Click rate</p><p class="kpi-value" id="tix-rate">0%</p><p class="kpi-change" id="tix-rate-note">Ticket clicks per visit</p></div>
+        </div>
         <section class="card trend" aria-labelledby="tix-trend-title">
           <h3 id="tix-trend-title">Ticket clicks per day</h3>
           <div class="chart" id="tix-chart"><div class="tip" id="tix-tip" aria-hidden="true"></div></div>
@@ -89,7 +93,7 @@
       <section class="card" aria-labelledby="l-pages"><h3 id="l-pages">Top pages</h3><table class="rank" data-list="pages" data-cols="Page,Views"></table></section>
       <section class="card" aria-labelledby="l-sources"><h3 id="l-sources">Where visits come from</h3><table class="rank" data-list="sources" data-cols="Source,Visits"></table></section>
       <section class="card" aria-labelledby="l-cities"><h3 id="l-cities">Top cities</h3><p class="sub">Handy for routing tour dates</p><table class="rank" data-list="cities" data-cols="City,Visitors"></table></section>
-      <section class="card" aria-labelledby="l-clicks"><h3 id="l-clicks">Link clicks</h3><p class="sub">Tickets, socials and other links off the site</p><table class="rank" data-list="clicks" data-cols="Link,Clicks"></table></section>
+      <section class="card" aria-labelledby="l-clicks"><h3 id="l-clicks">Other link clicks</h3><p class="sub">Socials, video and other links off the site (ticket buttons are counted above)</p><table class="rank" data-list="clicks" data-cols="Link,Clicks"></table></section>
       <section class="card" aria-labelledby="l-devices"><h3 id="l-devices">Devices</h3><table class="rank" data-list="devices" data-cols="Device,Visitors"></table></section>
     </div>
   </section>
@@ -152,7 +156,7 @@
       cities: [{ label: 'Chicago, Illinois', value: 410 }, { label: 'New York, New York', value: 260 }, { label: 'Washington, District of Columbia', value: 140 }, { label: 'Denver, Colorado', value: 90 }, { label: 'Providence, Rhode Island', value: 70 }],
       clicks: [{ label: 'https://comedyworks.com/comedians/anthony-fuentes', value: 88 }, { label: 'https://hilarities.com/events/147960', value: 41 }, { label: 'https://www.instagram.com/anthonyfuentescomedy/', value: 37 }, { label: 'https://www.youtube.com/@anthonyfuentescomeedy', value: 22 }],
       devices: [{ label: 'mobile', value: 1720 }, { label: 'desktop', value: 380 }, { label: 'tablet', value: 40 }],
-      tickets: { clicks: 412, prior: 301,
+      tickets: { clicks: 412, prior: 301, meta: 160, metaPrior: 0,
         daily: daily.map((p, i) => ({ date: p.date, clicks: Math.round(10 + 8 * Math.cos(i / 4) + (i % 7 === 4 ? 14 : 0)) })),
         links: [{ label: 'https://comedyworks.com/comedians/anthony-fuentes', value: 140 }, { label: 'https://hilarities.com/events/147960', value: 88 }, { label: 'https://www.etix.com/ticket/p/69366210/anthony-fuentes-special-event-rosemont-zanies-rosemont', value: 71 }, { label: 'https://portcomedy.com/comedians/anthony-fuentes', value: 40 }, { label: 'https://example-old-venue.com/show/1', value: 6 }],
         campaigns: [{ label: 'storytime-denver-dec17', source: 'meta / paid_social', value: 160 }, { label: '(direct)', source: '(direct) / (none)', value: 120 }, { label: 'bio', source: 'instagram / social', value: 80 }, { label: '(organic)', source: 'google / organic', value: 30 }] } };
@@ -203,7 +207,9 @@
       c.textContent = pct === 0 ? `Same as prior ${data.days} days` : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs prior ${data.days} days`;
       c.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
     }
-    document.querySelectorAll('[data-list]').forEach(t => list(t, data[t.dataset.list] || [], label[t.dataset.list]));
+    const ticketDests = new Set((typeof SHOWS === 'undefined' ? [] : SHOWS).flatMap(s => s.tickets.map(t => dest(t.url))));
+    const lists = { ...data, clicks: (data.clicks || []).filter(c => !ticketDests.has(dest(c.label))) };
+    document.querySelectorAll('[data-list]').forEach(t => list(t, lists[t.dataset.list] || [], label[t.dataset.list]));
     charts();
   }
 
@@ -211,13 +217,18 @@
   function renderTickets() {
     const d = data.tickets || { clicks: 0, prior: 0, daily: [], links: [], campaigns: [] };
     $('#tix-clicks').textContent = fmt(d.clicks);
-    const c = $('#tix-change'); c.className = 'kpi-change';
-    if (!d.prior) c.textContent = `No clicks in the ${data.days} days before`;
-    else {
-      const pct = Math.round(((d.clicks - d.prior) / d.prior) * 100);
-      c.textContent = pct === 0 ? `Same as prior ${data.days} days` : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs prior ${data.days} days`;
-      c.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
-    }
+    const change = (el, now, before) => {
+      el.className = 'kpi-change';
+      if (!before) { el.textContent = `No clicks in the ${data.days} days before`; return; }
+      const pct = Math.round(((now - before) / before) * 100);
+      el.textContent = pct === 0 ? `Same as prior ${data.days} days` : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% vs prior ${data.days} days`;
+      el.classList.add(pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
+    };
+    change($('#tix-change'), d.clicks, d.prior);
+    $('#tix-meta').textContent = fmt(d.meta || 0);
+    change($('#tix-meta-change'), d.meta || 0, d.metaPrior || 0);
+    const visits = data.totals?.current?.sessions || 0;
+    $('#tix-rate').textContent = visits ? (d.clicks / visits * 100).toFixed(1) + '%' : '0%';
     const named = { shows: nameShows(d.links || []), campaigns: (d.campaigns || []).map(campaignName) };
     document.querySelectorAll('[data-tix]').forEach(t => list(t, named[t.dataset.tix] || [], v => v));
   }
