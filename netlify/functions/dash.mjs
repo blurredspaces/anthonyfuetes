@@ -2,7 +2,6 @@
 // Needs these Netlify environment variables:
 //   GA4_PROPERTY_ID          the numeric GA4 property ID
 //   GA_SERVICE_ACCOUNT_JSON  the full JSON key of a service account with Viewer access to the property
-//   DUB_API_KEY              optional, a Dub workspace API key for short link clicks
 //   DASH_USER, DASH_PASSWORD the dashboard login (checked again here, not only at the edge)
 import crypto from 'node:crypto';
 
@@ -76,6 +75,7 @@ function readKey(raw) {
 }
 
 // GA rows to plain objects: { dims: [...], vals: [...] }
+const TICKET = { filter: { fieldName: 'eventName', stringFilter: { value: 'ticket_click' } } };
 const rows = r => (r.rows || []).map(x => ({ dims: (x.dimensionValues || []).map(d => d.value), vals: x.metricValues.map(m => Number(m.value)) }));
 
 async function gaReport(days) {
@@ -93,7 +93,7 @@ async function gaReport(days) {
 
   const token = await accessToken(key);
   const base = `properties/${property}`;
-  const [a, b, live] = await Promise.all([
+  const [a, b, live, t] = await Promise.all([
     ga(`${base}:batchRunReports`, token, { requests: [
       { dateRanges: [current, previous], metrics: ['activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'averageSessionDuration'].map(name => ({ name })) },
       { dateRanges: [current], dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 },
@@ -106,10 +106,19 @@ async function gaReport(days) {
       { ...top(['linkUrl'], 'eventCount', 10), dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'click' } } } },
     ] }),
     ga(`${base}:runRealtimeReport`, token, { metrics: [{ name: 'activeUsers' }] }),
+    // Ticket clicks: the ticket_click event sent by assets/track.js.
+    ga(`${base}:batchRunReports`, token, { requests: [
+      { dateRanges: [current, previous], metrics: [{ name: 'eventCount' }], dimensionFilter: TICKET },
+      { dateRanges: [current], dimensions: [{ name: 'date' }], metrics: [{ name: 'eventCount' }], dimensionFilter: TICKET, orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 },
+      { ...top(['linkUrl'], 'eventCount', 25), dimensionFilter: TICKET },
+      { ...top(['sessionCampaignName', 'sessionSourceMedium'], 'eventCount', 10), dimensionFilter: TICKET },
+    ] }),
   ]);
 
   const [totals, daily, pages, sources, cities] = a.reports;
   const [devices, clicks] = b.reports;
+  const [tTotals, tDaily, tLinks, tCampaigns] = t.reports;
+  const tRange = Object.fromEntries(rows(tTotals).map(r => [r.dims[0], r.vals[0]]));
   const byRange = Object.fromEntries(rows(totals).map(r => [r.dims[0], r.vals]));
   const names = ['users', 'newUsers', 'sessions', 'pageViews', 'avgSessionSeconds'];
   const pick = v => Object.fromEntries(names.map((n, i) => [n, v ? v[i] : 0]));
@@ -122,88 +131,13 @@ async function gaReport(days) {
     cities: rows(cities).filter(r => r.dims[0] !== '(not set)').map(r => ({ label: `${r.dims[0]}, ${r.dims[1]}`, value: r.vals[0] })),
     devices: rows(devices).map(r => ({ label: r.dims[0], value: r.vals[0] })),
     clicks: rows(clicks).map(r => ({ label: r.dims[0], value: r.vals[0] })),
-  };
-}
-
-// Dub short links (links.theanthonyfuentes.com, dub.sh): clicks from the Dub analytics API.
-// Needs DUB_API_KEY (a workspace key starting dub_, read-only is enough). Dub analytics requires a Pro plan.
-const COUNTRY = new Intl.DisplayNames(['en'], { type: 'region' });
-const wait = ms => new Promise(r => setTimeout(r, ms));
-// Dub rate-limits analytics calls, so results are kept for 5 minutes per range while the function stays warm.
-const dubCache = new Map();
-async function dubReport(days) {
-  const apiKey = (process.env.DUB_API_KEY || '').trim();
-  if (!apiKey) return null;
-  const hit = dubCache.get(days);
-  if (hit && Date.now() - hit.at < 5 * 60000) return hit.data;
-  try {
-    const data = await dubFetch(apiKey, days);
-    dubCache.set(days, { at: Date.now(), data });
-    return data;
-  } catch (err) {
-    if (hit) return { ...hit.data, stale: true }; // older numbers beat an error
-    throw err;
-  }
-}
-
-async function dubFetch(apiKey, days) {
-  const day = 86400000, now = Date.now();
-  // Midnight Eastern, n days ago, as a UTC timestamp (matches the Eastern daily buckets).
-  const startOf = n => {
-    const t = new Date(now - n * day);
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', timeZoneName: 'shortOffset' }).formatToParts(t).map(x => [x.type, x.value]));
-    const off = Number((parts.timeZoneName.match(/GMT([+-]\d+)/) || [0, -5])[1]);
-    return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day, -off)).toISOString();
-  };
-  const range = { start: startOf(days - 1), end: new Date(now).toISOString() };
-  const before = { start: startOf(days * 2 - 1), end: startOf(days - 1) };
-  const get = async (groupBy, r = range) => {
-    const q = new URLSearchParams({ event: 'clicks', groupBy, timezone: 'America/New_York', ...r });
-    for (let attempt = 0; ; attempt++) {
-      const res = await fetch(`https://api.dub.co/analytics?${q}`, { headers: { authorization: `Bearer ${apiKey}` } });
-      const out = await res.json().catch(() => ({}));
-      if (res.ok) return out;
-      if (res.status === 429 && attempt < 3) {
-        const after = Number(res.headers.get('retry-after'));
-        await wait(Math.min(after > 0 ? after * 1000 : 700 * (attempt + 1), 2500));
-        continue;
-      }
-      const msg = out.error?.message || `status ${res.status}`;
-      if (res.status === 401) throw new Error('Dub rejected DUB_API_KEY. Create a new key in Dub (Settings, API Keys) and update it in Netlify.');
-      if (res.status === 403) throw new Error('Dub says: ' + msg + ' (link analytics needs a Dub Pro plan and a key that can read analytics).');
-      if (res.status === 429) throw new Error('Dub is limiting requests right now. Reload in a minute.');
-      throw new Error('Dub: ' + msg);
-    }
-  };
-  // One at a time: Dub turns away bursts of parallel analytics calls.
-  const count = await get('count');
-  const prior = await get('count', before);
-  const series = await get('timeseries');
-  const links = await get('top_links');
-  const cities = await get('cities');
-  const referers = await get('referers');
-  // Every short link and where it points, so /dash can match a link to a tour date by destination.
-  let known = [];
-  try {
-    const res = await fetch('https://api.dub.co/links?pageSize=100', { headers: { authorization: `Bearer ${apiKey}` } });
-    if (res.ok) known = (await res.json()).map(l => ({ shortLink: l.shortLink, url: l.url }));
-  } catch {}
-  const country = c => { try { return COUNTRY.of(c); } catch { return c; } };
-  // US and Canada: "City, ST". Elsewhere: "City, Country".
-  const place = c => {
-    const real = v => v && v !== '*' && v !== 'Unknown';
-    if (!real(c.city)) return country(c.country);
-    const state = real(c.region) ? c.region.replace(/^\w+-/, '') : '';
-    return `${c.city}, ${['US', 'CA'].includes(c.country) && state ? state : country(c.country)}`;
-  };
-  return {
-    clicks: count.clicks || 0,
-    prior: prior.clicks || 0,
-    daily: (series || []).map(p => ({ date: p.start, clicks: p.clicks })),
-    links: (links || []).slice(0, 10).map(l => ({ label: l.shortLink || `${l.domain}/${l.key}`, value: l.clicks, url: l.url, title: l.title || '' })),
-    cities: (cities || []).slice(0, 10).map(c => ({ label: place(c), value: c.clicks })),
-    referers: (referers || []).slice(0, 8).map(r => ({ label: r.referer, value: r.clicks })),
-    known,
+    tickets: {
+      clicks: tRange.current || 0,
+      prior: tRange.previous || 0,
+      daily: rows(tDaily).map(r => ({ date: r.dims[0], clicks: r.vals[0] })),
+      links: rows(tLinks).map(r => ({ label: r.dims[0], value: r.vals[0] })),
+      campaigns: rows(tCampaigns).map(r => ({ label: r.dims[0], source: r.dims[1], value: r.vals[0] })),
+    },
   };
 }
 
@@ -212,14 +146,11 @@ export default async (req) => {
   const asked = Number(new URL(req.url).searchParams.get('days'));
   const days = [7, 28, 90].includes(asked) ? asked : 28;
 
-  // Each source fails on its own, so a Dub problem never hides the Google numbers and vice versa.
-  const [g, d] = await Promise.allSettled([gaReport(days), dubReport(days)]);
-  return json({
-    days,
-    updated: new Date().toISOString(),
-    ...(g.status === 'fulfilled' ? g.value : { gaError: g.reason.message }),
-    dub: d.status === 'fulfilled' ? d.value : { error: d.reason.message },
-  });
+  try {
+    return json({ days, updated: new Date().toISOString(), ...(await gaReport(days)) });
+  } catch (err) {
+    return json({ days, updated: new Date().toISOString(), gaError: err.message });
+  }
 };
 
 export const config = { path: '/api/dash' };

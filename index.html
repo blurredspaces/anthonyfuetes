@@ -232,6 +232,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </footer>
 
 <script src="assets/shows.js"></script>
+<script src="assets/track.js"></script>
 <script>
   // Tour dates live in assets/shows.js (also used by /dash).
 
@@ -273,7 +274,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       times.append(el('span', { class: 'btn btn--small', 'aria-disabled': 'true' }, 'Tickets soon'));
     } else {
       s.tickets.forEach(t => {
-        const a = el('a', { class: 'btn btn--small' + (s.tickets.length > 1 || s.soldOut ? ' btn--ghost' : ''), href: t.url, target: '_blank', rel: 'noopener' }, s.soldOut ? 'Join waiting list' : (t.label || 'Tickets'));
+        const a = el('a', { class: 'btn btn--small' + (s.tickets.length > 1 || s.soldOut ? ' btn--ghost' : ''), href: ticketUrl(s, t.url), target: '_blank', rel: 'noopener', ...ticketData(s, t) }, s.soldOut ? 'Join waiting list' : (t.label || 'Tickets'));
         a.setAttribute('aria-label', s.soldOut ? `Sold out. Join the waiting list for ${s.venue}, ${d.full} (opens in a new tab)` : `Tickets for ${s.venue}, ${t.label || d.full} (opens in a new tab)`);
         if (i === 0 && s.tickets.length === 1 && !s.soldOut) { a.classList.add('btn--glow'); const g = el('span', { class: 'glow' }); g.append(a); times.append(g); }
         else times.append(a);
@@ -292,13 +293,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       : days === 1 ? 'Tomorrow night' : `In ${days} days`;
     const weekday = start.toLocaleDateString('en-US', { weekday: 'long' });
     const btn = document.getElementById('next-btn');
+    const link = t => { btn.href = ticketUrl(n, t.url); btn.target = '_blank'; btn.rel = 'noopener'; const data = ticketData(n, t); for (const k in data) btn.setAttribute(k, data[k]); };
     const short = d.small.replace(/^([A-Z])([A-Z]+)/, (m, a, b) => a + b.toLowerCase());
     if (n.soldOut && n.tickets.length) {
-      btn.href = n.tickets[0].url; btn.target = '_blank'; btn.rel = 'noopener';
+      link(n.tickets[0]);
       btn.textContent = 'Sold out: join waiting list';
       btn.setAttribute('aria-label', `Sold out. Join the waiting list for ${n.venue}, ${d.full} (opens in a new tab)`);
     } else if (n.tickets.length === 1) {
-      btn.href = n.tickets[0].url; btn.target = '_blank'; btn.rel = 'noopener';
+      link(n.tickets[0]);
       btn.textContent = `Tickets for ${short}`;
       btn.setAttribute('aria-label', `Tickets for ${n.venue}, ${d.full} (opens in a new tab)`);
     } else {
