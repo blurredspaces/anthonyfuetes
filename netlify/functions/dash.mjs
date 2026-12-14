@@ -76,6 +76,12 @@ function readKey(raw) {
 
 // GA rows to plain objects: { dims: [...], vals: [...] }
 const TICKET = { filter: { fieldName: 'eventName', stringFilter: { value: 'ticket_click' } } };
+// Ticket clicks from visits that came in on a Meta ad (utm_source meta, facebook or instagram with a paid utm_medium).
+const META_AD = { andGroup: { expressions: [
+  TICKET,
+  { filter: { fieldName: 'sessionSource', stringFilter: { matchType: 'FULL_REGEXP', value: '.*(meta|facebook|fb|instagram|ig).*', caseSensitive: false } } },
+  { filter: { fieldName: 'sessionMedium', stringFilter: { matchType: 'FULL_REGEXP', value: '.*(paid|cpc|ppc|ads?).*', caseSensitive: false } } },
+] } };
 const rows = r => (r.rows || []).map(x => ({ dims: (x.dimensionValues || []).map(d => d.value), vals: x.metricValues.map(m => Number(m.value)) }));
 
 async function gaReport(days) {
@@ -112,12 +118,14 @@ async function gaReport(days) {
       { dateRanges: [current], dimensions: [{ name: 'date' }], metrics: [{ name: 'eventCount' }], dimensionFilter: TICKET, orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 },
       { ...top(['linkUrl'], 'eventCount', 25), dimensionFilter: TICKET },
       { ...top(['sessionCampaignName', 'sessionSourceMedium'], 'eventCount', 10), dimensionFilter: TICKET },
+      { dateRanges: [current, previous], metrics: [{ name: 'eventCount' }], dimensionFilter: META_AD },
     ] }),
   ]);
 
   const [totals, daily, pages, sources, cities] = a.reports;
   const [devices, clicks] = b.reports;
-  const [tTotals, tDaily, tLinks, tCampaigns] = t.reports;
+  const [tTotals, tDaily, tLinks, tCampaigns, tMeta] = t.reports;
+  const mRange = Object.fromEntries(rows(tMeta).map(r => [r.dims[0], r.vals[0]]));
   const tRange = Object.fromEntries(rows(tTotals).map(r => [r.dims[0], r.vals[0]]));
   const byRange = Object.fromEntries(rows(totals).map(r => [r.dims[0], r.vals]));
   const names = ['users', 'newUsers', 'sessions', 'pageViews', 'avgSessionSeconds'];
@@ -134,6 +142,8 @@ async function gaReport(days) {
     tickets: {
       clicks: tRange.current || 0,
       prior: tRange.previous || 0,
+      meta: mRange.current || 0,
+      metaPrior: mRange.previous || 0,
       daily: rows(tDaily).map(r => ({ date: r.dims[0], clicks: r.vals[0] })),
       links: rows(tLinks).map(r => ({ label: r.dims[0], value: r.vals[0] })),
       campaigns: rows(tCampaigns).map(r => ({ label: r.dims[0], source: r.dims[1], value: r.vals[0] })),
