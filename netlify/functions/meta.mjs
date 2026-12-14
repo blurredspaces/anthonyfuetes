@@ -63,7 +63,9 @@ export default async (req, context) => {
     const res = await fetch(`${GRAPH}/${encodeURIComponent(pixelId)}/events?access_token=${encodeURIComponent(token)}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
     });
-    if (!res.ok) console.error('Meta Conversions API', res.status, (await res.text()).slice(0, 300));
+    const out = (await res.text()).slice(0, 300);
+    if (!res.ok) console.error('Meta Conversions API', res.status, out);
+    else console.log('Meta Conversions API ok', body.event_name, event.event_id, out);
   } catch (err) {
     console.error('Meta Conversions API', err.message);
   }
