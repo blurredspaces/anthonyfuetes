@@ -21,6 +21,8 @@
       t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
       document,'script','https://connect.facebook.net/en_US/fbevents.js');
       /* eslint-enable */
+      // No automatic button-click guesses (SubscribedButtonClick): TicketClick is the only click event.
+      window.fbq('set', 'autoConfig', false, cfg.pixelId);
       window.fbq('init', cfg.pixelId);
       window.fbq('track', 'PageView');
     }).catch(() => {});
