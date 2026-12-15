@@ -383,6 +383,10 @@ p { margin: 0; }
 .site-foot nav a { font-weight: 700; text-decoration: none; padding-block: 8px; border-bottom: 2px solid transparent; transition: border-color .15s linear; }
 .site-foot nav a:hover { border-color: var(--orange); }
 .site-foot small { font-size: 15px; color: #b8bdcc; }
+.site-foot .foot-legal { display: flex; flex-direction: column; gap: 4px; }
+.site-foot .foot-legal a { color: var(--cream); font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; transition: border-color .15s linear, color .15s linear; }
+.site-foot .foot-legal a:hover { color: var(--orange); border-color: var(--orange); }
+.site-foot .foot-legal a:active { color: var(--orange-dk); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -60px; z-index: 10; background: var(--orange); color: var(--ink); padding: 10px 16px; font-weight: 800; border: var(--rule); }
