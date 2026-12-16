@@ -41,3 +41,9 @@
   for = "/shop-test*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# /home-test is a hidden preview of a black and blue homepage: keep it out of search.
+[[headers]]
+  for = "/home-test*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
