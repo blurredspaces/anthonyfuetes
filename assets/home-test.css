@@ -150,3 +150,18 @@
 
 /* Main logo: royal blue disc, white AF mark and name */
 .theme-blue .disc { background: #0033aa; color: #fff; }
+
+/* Bullet points instead of subway letter badges */
+.theme-blue .bullet, .theme-blue #merch .bullet { --c: var(--tb-blue-hi) !important; width: 8px; height: 8px; font-size: 0; box-shadow: none; }
+.theme-blue .bullet--lg, .theme-blue #merch .bullet--lg { width: 12px; height: 12px; box-shadow: 0 0 0 4px rgba(27,79,214,.22); }
+.theme-blue #merch .wall-sign { padding: 0; border: 0; }
+.theme-blue #merch .section-head::before, .theme-blue #merch .section-head::after { display: block; }
+
+/* Alternating section tone: black, then a faint blue-black lift */
+.theme-blue { --tb-alt: #080d1a; }
+.theme-blue #watch, .theme-blue #podcast { background: var(--tb-alt); }
+.theme-blue #watch .video { background: #000; }
+@media (min-width: 641px) { .theme-blue #merch .wall-sign h2 { white-space: nowrap; flex-wrap: nowrap; } }
+
+/* Section titles: no bullet */
+.theme-blue .wall-sign .bullet { display: none; }
